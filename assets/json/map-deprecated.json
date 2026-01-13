@@ -1,0 +1,38 @@
+{
+  "assets": [
+    {
+      "type": "HERO",
+      "key": "medusa-h",
+      "path": "/animation/medusa.glb"
+    }
+  ],
+  "cells": [
+    {
+      "id": 0,
+      "position": {
+        "x": 0,
+        "z": 0
+      },
+      "colors": ["#7BA269"],
+      "neighbors": [1, 2]
+    },
+    {
+      "id": 1,
+      "position": {
+        "x": 5,
+        "z": 0
+      },
+      "colors": ["#6CB4BD"],
+      "neighbors": [0, 2]
+    },
+    {
+      "id": 2,
+      "position": {
+        "x": 3,
+        "z": 3
+      },
+      "colors": ["#6CB4BD", "#7BA269"],
+      "neighbors": [1, 2]
+    }
+  ]
+}
