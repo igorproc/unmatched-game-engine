@@ -64,6 +64,52 @@ export class ModelLoader {
   }
 }
 
+export class SyncModelLoader {
+  private readonly loader = new GLTFLoader();
+
+  private modelsMap: Record<string, GLTF> = {};
+
+  constructor(
+    private readonly modelsProperties: ILoadModelOptions[],
+  ) {
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
+
+    this.setup();
+  }
+
+  private loadAsset(payload: ILoadModelOptions) {
+    if (this.modelsMap[payload.key]) {
+      return;
+    }
+
+    this.loader.load(
+      payload.path,
+      (data) => {
+        if (!data.scene) {
+          return;
+        }
+
+        this.modelsMap[payload.key] = data;
+      }
+    )
+  }
+
+  private setup() {
+    for (const value of this.modelsProperties) {
+      this.loadAsset(value);
+    }
+  }
+
+  public getModel(payload: ILoadModelOptions) {
+    if (this.modelsMap[payload.key]) {
+      return this.modelsMap[payload.key];
+    }
+
+    this.loadAsset(payload);
+    return this.modelsMap[payload.key];
+  }
+}
+
 interface ILoadTextureOptions extends ILoadModelOptions {}
 
 export class TextureLoader {
@@ -177,6 +223,7 @@ export class GuiHelper extends GUI {
   public addModelControlsByPreset(
     key: keyof typeof this.presets,
     target: THREE.Mesh,
+    parent?: GUI,
     title?: string,
   ) {
     const preset = this.presets[key];
@@ -184,7 +231,8 @@ export class GuiHelper extends GUI {
       return;
     }
 
-    const folder = this.addFolder(title || `${key}-${Object.values(target.userData).join('-')}`);
+    const folder = (parent ? parent : this)
+      .addFolder(title || `${key}-${Object.values(target.userData).join('-')}`);
 
     this.createVectorControls(folder, target.position, 'position');
     this.createVectorControls(folder, target.scale, 'scale');

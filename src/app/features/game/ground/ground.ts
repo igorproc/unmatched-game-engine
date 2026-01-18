@@ -12,10 +12,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // Services
 import { GameApiService } from '@core/services/game-api.service';
 // Models
-import { BoardManager } from '@feature/game/ground/models/board.manager';
-import { LightningManager } from '@feature/game/ground/models/lightning.manager';
+import { BoardManager } from '@feature/game/models/board.manager';
+import { LightningManager } from '@feature/game/models/lightning.manager';
+import { InteractionManager, Pickable } from '@feature/game/models/interaction.manager';
 // Utils
 import { ModelLoader, TextureLoader, GuiHelper } from '@/shared/utils/model';
+import { BFSAlgoSearchPath } from '@shared/utils/bfs'
 // Types
 import type { ElementRef } from '@angular/core';
 import type { IGetMapData } from '@core/services/shared/types';
@@ -33,8 +35,8 @@ export class GameGround implements AfterViewInit {
   private mapData!: IGetMapData;
 
   private boardManager!: BoardManager;
-  private lightningManager!: LightningManager;
   private guiHelper!: GuiHelper;
+  private interactionManager!: InteractionManager;
 
   private modelLoader!: ModelLoader;
   private textureLoader!: TextureLoader;
@@ -76,8 +78,11 @@ export class GameGround implements AfterViewInit {
     await this.initScene();
     this.initCamera();
 
+    // Raycaster
+    this.initRaycaster();
+
     // Light & Shaders
-    this.lightningManager = new LightningManager(this.scene);
+    new LightningManager(this.scene);
 
     // Textures
     await this.boardManager.drawHeroModels();
@@ -102,16 +107,23 @@ export class GameGround implements AfterViewInit {
     // this.controls.maxPolarAngle = Math.PI / 2.1;
     // this.controls.target.set(0, 0, -2);
 
-    this.scene.add(
-      new THREE.AxesHelper(100)
-    );
-
     // Controls
+    const cellFolder = this.guiHelper.addFolder('Cells')
     this.boardManager.cells.forEach(cell => {
       this.guiHelper.addModelControlsByPreset(
         'cell',
         cell,
+        cellFolder
       );
+    })
+
+    const heroFolder = this.guiHelper.addFolder('Heroes')
+    this.boardManager.heroes.forEach(hero => {
+      this.guiHelper.addModelControlsByPreset(
+        'cell',
+        hero.model,
+        heroFolder,
+      )
     })
   }
 
@@ -132,6 +144,31 @@ export class GameGround implements AfterViewInit {
 
     this.camera.position.set(0, 30, 20);
     this.camera.lookAt(0, 0, -2);
+  }
+
+  private initRaycaster() {
+    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+
+    const cellRegisters: Pickable = {
+      onPick: hit => {
+        if (!hit.object.userData || !('id' in hit.object.userData)) {
+          return
+        }
+
+        this.handleCellClick(hit.object.userData['id'])
+      }
+    }
+
+    this.boardManager.cells.forEach(cell => {
+      this.interactionManager.register(cell, cellRegisters);
+    })
+  }
+
+  private handleCellClick(id: number) {
+    this.boardManager.moveHeroToCell(
+      this.boardManager.heroes[0],
+      id,
+    );
   }
 
   @HostListener('window:resize')

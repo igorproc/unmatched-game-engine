@@ -1,15 +1,19 @@
 // Node Deps
 import * as THREE from 'three';
 // Entities
-import { CellEntity } from '@feature/game/ground/models/cell.entity';
+import { CellEntity } from '@feature/game/entities/cell.entity';
 import { ConnectionsEntity } from '@feature/game/entities/connection.entity';
-import { HeroModelEntity } from '@feature/game/ground/models/hero.entity';
+import { HeroEntity } from '@feature/game/entities/hero.entity';
+// Utils
+import { BFSAlgoSearchPath } from '@shared/utils/bfs';
 // Types
 import { IGetMapData, TGetMapHero } from '@core/services/shared/types';
 
 export class BoardManager {
+  private bfsPathAlgo!: BFSAlgoSearchPath;
+
   public cells: CellEntity[] = [];
-  public heroes: HeroModelEntity[] = [];
+  public heroes: HeroEntity[] = [];
   public connections!: ConnectionsEntity;
 
   public container = new THREE.Group();
@@ -18,6 +22,8 @@ export class BoardManager {
   constructor(
     private mapData: IGetMapData,
   ) {
+    this.bfsPathAlgo = new BFSAlgoSearchPath(mapData.cells);
+
     this.buildBoard();
   }
 
@@ -68,7 +74,7 @@ export class BoardManager {
     this.connections = new ConnectionsEntity({
       cellById: this.cellById,
       cellsData: this.mapData.cells,
-      y: -.05,
+      y: -0.05,
       color: 0xffffff,
     })
 
@@ -76,22 +82,27 @@ export class BoardManager {
   }
 
   // Heroes
-  private attachHeroModelToCell(entity: HeroModelEntity, payload: TGetMapHero) {
-    if (!Object.getOwnPropertyNames(payload.attach).includes('cellId')) {
+  private attachHeroModelToCell(entity: HeroEntity, payload: TGetMapHero) {
+    if (
+      !entity?.model ||
+      !Object.getOwnPropertyNames(payload.attach).includes('cellId')
+    ) {
       return;
     }
+    const model = entity.model;
 
     const item = this
       .cells
       .find(cell => cell.userData['id'] === payload.attach.cellId);
-    item!.add(entity);
+    item!.add(model);
 
-    entity.position.set(0, 0.12, 0);
+    entity.changeHeroPositionCell(model.userData['id']);
+    model.position.set(0, 0.12, 0);
   }
 
   public async drawHeroModels() {
     const cb = async (payload: TGetMapHero) => {
-      const heroModel = await HeroModelEntity.setup(payload);
+      const heroModel = await HeroEntity.setup(payload);
 
       this.heroes.push(heroModel);
       // this.container.add(heroModel);
@@ -101,6 +112,49 @@ export class BoardManager {
     await Promise.all(
       this.mapData.heroes.map(heroProperties => cb(heroProperties)),
     );
+  }
+
+  private temp1(hero: HeroEntity, path: number[]) {
+    if (path.length === 0) {
+      console.log('Путь завершен');
+      return;
+    }
+
+    const nextCellId = path[0];
+    const remainingPath = path.slice(1);
+
+    const targetCell = this.cellById.get(nextCellId);
+    if (targetCell && hero.model) {
+      targetCell.add(hero.model);
+      hero.model.position.set(0, 0.12, 0);
+      hero.changeHeroPositionCell(nextCellId);
+    }
+
+    if (remainingPath.length > 0) {
+      const timer = setTimeout(() => {
+        clearTimeout(timer);
+        this.temp1(hero, remainingPath);
+      }, 1000);
+    }
+  }
+
+  public moveHeroToCell(hero: HeroEntity, goalId: number) {
+    const startId = hero.getHeroPositionCell();
+
+    const [
+      maxSteps,
+      path,
+    ] = [
+      hero.getHeroPossibleMoveSteps(),
+      this.bfsPathAlgo.getPath(startId, goalId),
+    ]
+
+    if (!path || (path.length - 1) > maxSteps) {
+      return
+    }
+
+    this.temp1(hero, path);
+    hero.changeHeroPositionCell(goalId);
   }
 
   // Setup

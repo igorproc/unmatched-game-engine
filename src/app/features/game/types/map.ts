@@ -11,3 +11,7 @@ export interface IMeshUserData {
   id: number
   key?: string
 }
+
+export interface IHeroUserData extends IMeshUserData {
+  attach: { cellId: number },
+}

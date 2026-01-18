@@ -9,6 +9,24 @@
       "key": "medusa-h",
       "path": "/animation/medusa.glb",
       "attach": { "cellId": 0 }
+    },
+    {
+      "type": "HERO",
+      "key": "bigfoot-h",
+      "path": "/animation/bigfoot.glb",
+      "attach": { "cellId": 5 }
+    },
+    {
+      "type": "HERO",
+      "key": "king-arthur-h",
+      "path": "/animation/king_arthur.glb",
+      "attach": { "cellId": 10 }
+    },
+    {
+      "type": "HERO",
+      "key": "sindbad-h",
+      "path": "/animation/sindbad.glb",
+      "attach": { "cellId": 15 }
     }
   ],
   "textures": [

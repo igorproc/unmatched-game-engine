@@ -1,26 +1,41 @@
-import { Raycaster, Vector2 } from 'three'
-import type { Object3D, Intersection, Camera } from 'three'
+import { Raycaster, Vector2, Intersection, Camera, Object3D } from 'three';
 
 export interface Pickable {
-  pickables: Object3D[],
-  onPick(hit: Intersection, e: PointerEvent): void,
+  onPick(hit: Intersection, e: PointerEvent): void;
 }
 
 export class InteractionManager {
   private readonly raycaster = new Raycaster();
   private readonly mouse = new Vector2();
-  private objects: Object3D[] = [];
+  private pickables = new Map<Object3D, Pickable>();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: Camera,
-  ) {}
-
-  register(p: Pickable) {
-    this.objects.push(...p.pickables);
+  ) {
+    this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
   }
 
-  onPointerDown(e: PointerEvent) {
+  register(object: Object3D, handler: Pickable) {
+    this.pickables.set(object, handler);
+  }
 
+  private onPointerDown(e: PointerEvent) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    this.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    this.raycaster.setFromCamera(this.mouse, this.camera);
+
+    const targets = Array.from(this.pickables.keys());
+    const intersects = this.raycaster.intersectObjects(targets, false);
+
+    if (intersects.length > 0) {
+      const hit = intersects[0];
+      const handler = this.pickables.get(hit.object);
+      if (handler) {
+        handler.onPick(hit, e);
+      }
+    }
   }
 }

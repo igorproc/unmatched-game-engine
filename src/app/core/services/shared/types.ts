@@ -4,7 +4,7 @@ enum EAssetType {
   HERO,
 }
 
-interface IGetMapAsset {
+export interface IGetMapAsset {
   type: keyof typeof EAssetType
   key: string
   path: string
@@ -21,7 +21,7 @@ enum ETextureType {
 
 type TGetMapTexture = IGetMapAsset & { type: keyof typeof ETextureType }
 
-interface IAxisPositions {
+export interface IAxisPositions {
   x: number
   y?: number
   z: number
