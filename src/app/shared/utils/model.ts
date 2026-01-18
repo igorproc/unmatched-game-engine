@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GUI } from 'lil-gui';
 import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -112,5 +113,82 @@ export class TextureLoader {
 
     await this.loadTexture(payload)
     return this.textureMap[payload.key];
+  }
+}
+
+interface IGuiHelperOptions {
+  title?: string
+}
+
+type TPresetKeysUnion = 'vector_position' | 'vector_rotation' | 'vector_scale' | 'color'
+
+export class GuiHelper extends GUI {
+  private readonly presets: Record<string, TPresetKeysUnion[]> = {
+    cell: ['vector_position', 'vector_rotation', 'vector_scale', 'color'],
+  }
+
+  constructor(config: IGuiHelperOptions) {
+    super(config);
+  }
+
+  private createVectorControls(
+    parent: GUI,
+    target: THREE.Mesh['position'] | THREE.Mesh['rotation'] | THREE.Mesh['scale'],
+    label?: string,
+    step: number = 0.1,
+    min?: number,
+    max?: number,
+  ) {
+    const sub = parent.addFolder(label || 'position');
+    const cb = (property: 'x' | 'y' | 'z') => {
+      const option = sub.add(target, property).step(step);
+
+      if (min) {
+        option.min(min);
+      }
+      if (max) {
+        option.max(max);
+      }
+    }
+
+    cb('x');
+    cb('y');
+    cb('z');
+  }
+
+  private createColorControls(
+    parent: GUI,
+    target: THREE.Mesh,
+    label: string = 'color',
+  ) {
+    if (!target.material || !('color' in target.material)) {
+      return;
+    }
+
+    const sub = parent.addFolder(label);
+    sub
+      .addColor(target.material, 'color')
+      .name('base')
+      .onChange((value: string) => {
+        (target.material as THREE.MeshStandardMaterial).color.set(value);
+      });
+  }
+
+  public addModelControlsByPreset(
+    key: keyof typeof this.presets,
+    target: THREE.Mesh,
+    title?: string,
+  ) {
+    const preset = this.presets[key];
+    if (!preset) {
+      return;
+    }
+
+    const folder = this.addFolder(title || `${key}-${Object.values(target.userData).join('-')}`);
+
+    this.createVectorControls(folder, target.position, 'position');
+    this.createVectorControls(folder, target.scale, 'scale');
+    this.createVectorControls(folder, target.rotation, 'rotation', 0.5, 0, 360);
+    this.createColorControls(folder, target);
   }
 }

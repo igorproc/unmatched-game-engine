@@ -35,7 +35,7 @@ export interface IGetMapCellData {
 }
 
 interface IGetMapMeta {
-  size: { width: number, height: number }
+  map: { width: number, height: number, thickness: number }
 }
 
 export interface IGetMapData {

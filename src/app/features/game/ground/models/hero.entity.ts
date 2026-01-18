@@ -42,8 +42,9 @@ export class HeroModelEntity extends Mesh {
     this.material = new MeshStandardMaterial({ color: 'red' });
 
     scene.scale.set(MAP_HERO_MODEL_SCALE.x, MAP_HERO_MODEL_SCALE.y, MAP_HERO_MODEL_SCALE.z);
-    scene.rotation.set(0, 0, 0);
-    scene.position.set(0, 0, 0);
+    // scene.rotation.set(0, 0, 0);
+    // scene.position.set(0, 0, 0);
+    scene.lookAt(0, 0, 0);
 
     this.add(this.model.scene);
   }
