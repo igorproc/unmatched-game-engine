@@ -8,25 +8,39 @@
       "type": "HERO",
       "key": "medusa-h",
       "path": "/animation/medusa.glb",
-      "attach": { "cellId": 0 }
+      "attach": { "cellId": 0 },
+      "position": {
+        "cell": { "x": 0, "y": 0.12, "z": 0 }
+      }
     },
     {
       "type": "HERO",
       "key": "bigfoot-h",
       "path": "/animation/bigfoot.glb",
-      "attach": { "cellId": 5 }
+      "attach": { "cellId": 5 },
+      "scale": { "x": 0.3, "y": 0.3, "z": 0.3 },
+      "position": {
+        "cell": { "x": 0.08, "y": 0.1, "z": 0 }
+      }
     },
     {
       "type": "HERO",
       "key": "king-arthur-h",
       "path": "/animation/king_arthur.glb",
-      "attach": { "cellId": 10 }
+      "attach": { "cellId": 10 },
+      "scale": { "x": 0.18, "y": 0.18, "z": 0.18 },
+      "position": {
+        "cell": { "x": 0.15, "y": 0.1, "z": 0 }
+      }
     },
     {
       "type": "HERO",
       "key": "sindbad-h",
       "path": "/animation/sindbad.glb",
-      "attach": { "cellId": 15 }
+      "attach": { "cellId": 15 },
+      "position": {
+        "cell": { "x": 0.2, "y": 0.2, "z": 0 }
+      }
     }
   ],
   "textures": [

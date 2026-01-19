@@ -7,7 +7,9 @@ import { HeroEntity } from '@feature/game/entities/hero.entity';
 // Utils
 import { BFSAlgoSearchPath } from '@shared/utils/bfs';
 // Types
-import { IGetMapData, TGetMapHero } from '@core/services/shared/types';
+import { IGetMapData, TGetMapHero } from '@core/shared/types';
+
+interface IMoveResult { ok: boolean, steps: number }
 
 export class BoardManager {
   private bfsPathAlgo!: BFSAlgoSearchPath;
@@ -50,12 +52,12 @@ export class BoardManager {
   }
 
   public drawBackground(texture: THREE.Texture) {
-    const geometry = new THREE.PlaneGeometry(30, 17.5);
+    const geometry = new THREE.PlaneGeometry(this.mapData.meta.map.width, this.mapData.meta.map.height);
     const material = new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide });
 
     const background = new THREE.Mesh(geometry, material);
     background.rotation.x = -Math.PI / 2;
-    background.position.y = -0.1;
+    background.position.y = 0.02;
 
     this.container.add(background);
   }
@@ -97,7 +99,7 @@ export class BoardManager {
     item!.add(model);
 
     entity.changeHeroPositionCell(model.userData['id']);
-    model.position.set(0, 0.12, 0);
+    entity.setModelPositionInCell();
   }
 
   public async drawHeroModels() {
@@ -105,13 +107,20 @@ export class BoardManager {
       const heroModel = await HeroEntity.setup(payload);
 
       this.heroes.push(heroModel);
-      // this.container.add(heroModel);
       this.attachHeroModelToCell(heroModel, payload);
     }
 
     await Promise.all(
       this.mapData.heroes.map(heroProperties => cb(heroProperties)),
     );
+    this.updateForbiddenCells();
+  }
+
+  private updateForbiddenCells() {
+    const heroAttachCellIds = this.heroes.map(hero => hero.getHeroPositionCell());
+    const correctIds = heroAttachCellIds.filter(id => this.cellById.get(id));
+
+    this.bfsPathAlgo.setForbiddenIds(correctIds);
   }
 
   private temp1(hero: HeroEntity, path: number[]) {
@@ -138,8 +147,11 @@ export class BoardManager {
     }
   }
 
-  public moveHeroToCell(hero: HeroEntity, goalId: number) {
+  public moveHeroToCell(hero: HeroEntity, goalId: number): IMoveResult {
     const startId = hero.getHeroPositionCell();
+    if (startId === goalId) {
+      return { ok: false, steps: 0 };
+    }
 
     const [
       maxSteps,
@@ -149,12 +161,23 @@ export class BoardManager {
       this.bfsPathAlgo.getPath(startId, goalId),
     ]
 
-    if (!path || (path.length - 1) > maxSteps) {
-      return
+    if (!path || !Math.max(0, path.length - 1)) {
+      return { ok: false, steps: 0 };
+    }
+
+    if ((path.length - 1) > maxSteps) {
+      return { ok: false, steps: path.length - 1 };
     }
 
     this.temp1(hero, path);
     hero.changeHeroPositionCell(goalId);
+    this.updateForbiddenCells();
+
+    return { ok: true, steps: path.length - 1 };
+  }
+
+  public getPath(startId: number, goalId: number) {
+    return this.bfsPathAlgo.getPath(startId, goalId);
   }
 
   // Setup

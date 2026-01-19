@@ -4,10 +4,10 @@ import { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // Utils
 import { ModelLoader } from '@shared/utils/model';
 // Types
-import { IAxisPositions, IGetMapAsset } from '@core/services/shared/types';
+import { IAxisPositions, IGetMapAsset } from '@core/shared/types';
 
 interface IGameModelEntityConfig {
-  scale?: Required<IAxisPositions>,
+  scale?: Partial<IAxisPositions>,
 }
 
 export class ModelEntity extends Mesh {

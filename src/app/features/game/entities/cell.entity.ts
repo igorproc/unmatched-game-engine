@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 // Types
 import type { IMeshUserData } from '@feature/game/types/map'
-import type { IGetMapCellData } from '@core/services/shared/types'
+import type { IGetMapCellData } from '@core/shared/types'
 
 export class CellEntity extends THREE.Mesh {
   constructor(payload: IGetMapCellData) {

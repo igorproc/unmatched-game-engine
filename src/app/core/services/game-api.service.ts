@@ -6,7 +6,7 @@ import { mockApi } from '@shared/utils/mock'
 // Static
 import mapData from '@@/assets/json/map.json'
 // Types
-import type { IGetMapData } from '@core/services/shared/types';
+import type { IGetMapData } from '@core/shared/types';
 
 @Injectable({ providedIn: 'root' })
 export class GameApiService {

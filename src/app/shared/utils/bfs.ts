@@ -6,10 +6,9 @@ interface IGraphData {
 export class BFSAlgoSearchPath {
   private pathCaches: Map<string, number[]> = new Map();
   private readonly graph: Map<number, IGraphData> = new Map();
+  private forbiddenIds: Set<number> = new Set();
 
-  constructor(
-    graphData: IGraphData[],
-  ) {
+  constructor(graphData: IGraphData[]) {
     graphData.map(data => {
       this.graph.set(data.id, data);
     });
@@ -17,6 +16,10 @@ export class BFSAlgoSearchPath {
 
   private findPath(startId: number, goalId: number) {
     if (!this.graph.has(startId) || !this.graph.has(goalId)) {
+      return [];
+    }
+
+    if (this.forbiddenIds.has(goalId)) {
       return [];
     }
 
@@ -33,12 +36,14 @@ export class BFSAlgoSearchPath {
       const cell = this.graph.get(u)!;
 
       for (const v of cell.neighbors) {
-        if (!this.graph.has(v) || visited.has(v)) continue;
+        if (!this.graph.has(v) || visited.has(v) || this.forbiddenIds.has(v)) {
+          continue;
+        }
+
         visited.add(v);
         prev.set(v, u);
 
         if (v === goalId) {
-          // восстановление пути
           const path: number[] = [goalId];
           let cur = goalId;
           while (cur !== startId) {
@@ -55,14 +60,23 @@ export class BFSAlgoSearchPath {
     return [];
   }
 
+  private getCacheKey(startId: number, goalId: number) {
+    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+  }
+
   public getPath(startId: number, goalId: number) {
-    const cacheKey = `${startId}--${goalId}`;
-    if (this.pathCaches.has(cacheKey)) {
-      return this.pathCaches.get(cacheKey);
-    }
+    // const cacheKey = this.getCacheKey(startId, goalId);
+    //
+    // if (this.pathCaches.has(cacheKey)) {
+    //   return this.pathCaches.get(cacheKey);
+    // }
 
     const path = this.findPath(startId, goalId);
-    this.pathCaches.set(cacheKey, path);
+    // this.pathCaches.set(cacheKey, path);
     return path;
+  }
+
+  public setForbiddenIds(ids: number[]) {
+    this.forbiddenIds = new Set(ids);
   }
 }

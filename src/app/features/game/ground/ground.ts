@@ -11,8 +11,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // Services
 import { GameApiService } from '@core/services/game-api.service';
+import { UserApiService } from '@core/services/user-api.service';
 // Models
 import { BoardManager } from '@feature/game/models/board.manager';
+import { GameManager } from '@feature/game/models/game.manager';
 import { LightningManager } from '@feature/game/models/lightning.manager';
 import { InteractionManager, Pickable } from '@feature/game/models/interaction.manager';
 // Utils
@@ -20,7 +22,7 @@ import { ModelLoader, TextureLoader, GuiHelper } from '@/shared/utils/model';
 import { BFSAlgoSearchPath } from '@shared/utils/bfs'
 // Types
 import type { ElementRef } from '@angular/core';
-import type { IGetMapData } from '@core/services/shared/types';
+import type { IGetMapData, IGetPlayersData } from '@core/shared/types';
 
 @Component({
   selector: 'game-ground',
@@ -33,8 +35,11 @@ export class GameGround implements AfterViewInit {
   @ViewChild('groundRender') $canvas!: ElementRef<HTMLCanvasElement>;
 
   private mapData!: IGetMapData;
+  private userData!: IGetPlayersData;
 
   private boardManager!: BoardManager;
+  private gameManager!: GameManager;
+
   private guiHelper!: GuiHelper;
   private interactionManager!: InteractionManager;
 
@@ -48,11 +53,12 @@ export class GameGround implements AfterViewInit {
 
   constructor(
     private readonly gameApi: GameApiService,
+    private readonly userApi: UserApiService,
     private readonly ngZone: NgZone,
   ) {}
 
   async ngAfterViewInit() {
-    this.mapData = await this.gameApi.getMapData();
+    await this.dataFetcher()
 
     this.modelLoader = await ModelLoader.initLoad(this.mapData.assets);
     this.textureLoader = await TextureLoader.initLoad(this.mapData.textures);
@@ -64,6 +70,16 @@ export class GameGround implements AfterViewInit {
     this.ngZone.runOutsideAngular(() => {
       this.animate();
     });
+  }
+
+  private async dataFetcher() {
+    const [map, players] = await Promise.all([
+      this.gameApi.getMapData(),
+      this.userApi.getSessionPlayers(),
+    ])
+
+    this.mapData = map;
+    this.userData = players;
   }
 
   private animate() {
@@ -78,6 +94,9 @@ export class GameGround implements AfterViewInit {
     await this.initScene();
     this.initCamera();
 
+    // Game Manager
+    this.gameManager = new GameManager(this.boardManager, this.userData);
+
     // Raycaster
     this.initRaycaster();
 
@@ -86,6 +105,10 @@ export class GameGround implements AfterViewInit {
 
     // Textures
     await this.boardManager.drawHeroModels();
+    const texture = await this.textureLoader.getTexture(this.mapData.textures[0]);
+    this.boardManager.drawBackground(texture);
+
+    this.gameManager.init();
 
     // Models & Decoration
     this.scene.add(this.boardManager.container);
@@ -120,7 +143,7 @@ export class GameGround implements AfterViewInit {
     const heroFolder = this.guiHelper.addFolder('Heroes')
     this.boardManager.heroes.forEach(hero => {
       this.guiHelper.addModelControlsByPreset(
-        'cell',
+        'hero',
         hero.model,
         heroFolder,
       )
@@ -165,10 +188,7 @@ export class GameGround implements AfterViewInit {
   }
 
   private handleCellClick(id: number) {
-    this.boardManager.moveHeroToCell(
-      this.boardManager.heroes[0],
-      id,
-    );
+    this.gameManager.onCellClick(id);
   }
 
   @HostListener('window:resize')

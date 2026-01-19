@@ -171,6 +171,7 @@ type TPresetKeysUnion = 'vector_position' | 'vector_rotation' | 'vector_scale' |
 export class GuiHelper extends GUI {
   private readonly presets: Record<string, TPresetKeysUnion[]> = {
     cell: ['vector_position', 'vector_rotation', 'vector_scale', 'color'],
+    hero: ['vector_position', 'vector_rotation', 'vector_scale'],
   }
 
   constructor(config: IGuiHelperOptions) {

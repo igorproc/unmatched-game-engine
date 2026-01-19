@@ -1,0 +1,24 @@
+{
+  "players": [
+    {
+      "id": "d2623f58-b33e-46bf-81fb-cd6043489886",
+      "nickname": "pr0s1k",
+      "hero": { "key": "medusa-h" }
+    },
+    {
+      "id": "c51f4902-58d9-4b97-82a5-22ac1034d97a",
+      "nickname": "yesfedor",
+      "hero": { "key": "bigfoot-h" }
+    },
+    {
+      "id": "9e29001e-7339-4522-ba50-b41d3a044444",
+      "nickname": "ibputnyk",
+      "hero": { "key": "king-arthur-h" }
+    },
+    {
+      "id": "889ab798-52d4-436f-a6b6-b3eb465cb87c",
+      "nickname": "bug0g0",
+      "hero": { "key": "sindbad-h" }
+    }
+  ]
+}

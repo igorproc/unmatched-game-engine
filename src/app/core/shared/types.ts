@@ -5,14 +5,19 @@ enum EAssetType {
 }
 
 export interface IGetMapAsset {
-  type: keyof typeof EAssetType
-  key: string
-  path: string
+  type: keyof typeof EAssetType,
+  key: string,
+  path: string,
+  scale?: Partial<IAxisPositions>
 }
 
 export type TGetMapHero = IGetMapAsset & {
   attach: { cellId: number },
   texture?: { id: number },
+  position?: {
+    cell: Partial<IAxisPositions>,
+    node: Partial<IAxisPositions>,
+  },
 }
 
 enum ETextureType {
@@ -44,4 +49,19 @@ export interface IGetMapData {
   heroes: TGetMapHero[]
   textures: TGetMapTexture[]
   cells: IGetMapCellData[]
+}
+
+// ----------------USER API----------------
+interface IPlayerHero {
+  key: string
+}
+
+interface IPlayer {
+  id: string
+  nickname: string
+  hero: IPlayerHero
+}
+
+export interface IGetPlayersData {
+  players: IPlayer[]
 }

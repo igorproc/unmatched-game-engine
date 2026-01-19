@@ -11,7 +11,7 @@ import {
   DynamicDrawUsage,
 } from 'three';
 // Types
-import { IGetMapCellData } from '@core/services/shared/types';
+import { IGetMapCellData } from '@core/shared/types';
 
 export type CellLike = Object3D & { userData?: any };
 
