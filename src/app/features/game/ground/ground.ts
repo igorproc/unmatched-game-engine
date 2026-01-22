@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Water } from 'three/addons/objects/Water.js';
 // Services
 import { GameApiService } from '@core/services/game-api.service';
 import { UserApiService } from '@core/services/user-api.service';
@@ -22,7 +23,8 @@ import { ModelLoader, TextureLoader, GuiHelper } from '@/shared/utils/model';
 import { BFSAlgoSearchPath } from '@shared/utils/bfs'
 // Types
 import type { ElementRef } from '@angular/core';
-import type { IGetMapData, IGetPlayersData } from '@core/shared/types';
+import type {IGetMapAsset, IGetMapData, IGetPlayersData, TGetMapAsset} from '@core/shared/types';
+import {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 @Component({
   selector: 'game-ground',
@@ -62,6 +64,7 @@ export class GameGround implements AfterViewInit {
 
     this.modelLoader = await ModelLoader.initLoad(this.mapData.assets);
     this.textureLoader = await TextureLoader.initLoad(this.mapData.textures);
+
     this.boardManager = new BoardManager(this.mapData);
     this.guiHelper = new GuiHelper({});
 
@@ -146,6 +149,15 @@ export class GameGround implements AfterViewInit {
         'hero',
         hero.model,
         heroFolder,
+      )
+    })
+
+    const decorationFolder = this.guiHelper.addFolder('Decorations')
+    this.boardManager.decorations.forEach(decoration => {
+      this.guiHelper.addModelControlsByPreset(
+        'hero',
+        decoration,
+        decorationFolder,
       )
     })
   }

@@ -4,10 +4,12 @@ import * as THREE from 'three';
 import { CellEntity } from '@feature/game/entities/cell.entity';
 import { ConnectionsEntity } from '@feature/game/entities/connection.entity';
 import { HeroEntity } from '@feature/game/entities/hero.entity';
+import { HeroFactory } from '@feature/game/entities/heroes/factory';
 // Utils
 import { BFSAlgoSearchPath } from '@shared/utils/bfs';
 // Types
-import { IGetMapData, TGetMapHero } from '@core/shared/types';
+import type { IGetMapData, TGetMapAsset, TGetMapHero } from '@core/shared/types';
+import { EHeroKeys } from '@feature/game/shared/types';
 
 interface IMoveResult { ok: boolean, steps: number }
 
@@ -16,6 +18,7 @@ export class BoardManager {
 
   public cells: CellEntity[] = [];
   public heroes: HeroEntity[] = [];
+  public decorations: THREE.Mesh[] = [];
   public connections!: ConnectionsEntity;
 
   public container = new THREE.Group();
@@ -62,9 +65,14 @@ export class BoardManager {
     this.container.add(background);
   }
 
+  // Cells
+
   private drawCells() {
     this.mapData.cells.forEach(cellData => {
-      const cellMesh = new CellEntity(cellData);
+      const cellMesh = new CellEntity({
+        ...cellData,
+        colors: this.mapData.zones.filter(zone => cellData.zones.includes(zone.id)).map(zone => zone.color),
+      });
 
       this.cells.push(cellMesh);
       this.cellById.set(cellData.id, cellMesh);
@@ -104,7 +112,7 @@ export class BoardManager {
 
   public async drawHeroModels() {
     const cb = async (payload: TGetMapHero) => {
-      const heroModel = await HeroEntity.setup(payload);
+      const heroModel = await HeroFactory.createHero(payload, payload.key as EHeroKeys);
 
       this.heroes.push(heroModel);
       this.attachHeroModelToCell(heroModel, payload);
@@ -135,7 +143,8 @@ export class BoardManager {
     const targetCell = this.cellById.get(nextCellId);
     if (targetCell && hero.model) {
       targetCell.add(hero.model);
-      hero.model.position.set(0, 0.12, 0);
+
+      hero.setModelPositionInCell();
       hero.changeHeroPositionCell(nextCellId);
     }
 

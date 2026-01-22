@@ -8,7 +8,7 @@ export interface IGetMapAsset {
   type: keyof typeof EAssetType,
   key: string,
   path: string,
-  scale?: Partial<IAxisPositions>
+  scale?: Partial<IAxisPositions>,
 }
 
 export type TGetMapHero = IGetMapAsset & {
@@ -18,6 +18,10 @@ export type TGetMapHero = IGetMapAsset & {
     cell: Partial<IAxisPositions>,
     node: Partial<IAxisPositions>,
   },
+}
+
+export type TGetMapAsset = IGetMapAsset & {
+  position: Partial<IAxisPositions>,
 }
 
 enum ETextureType {
@@ -32,10 +36,16 @@ export interface IAxisPositions {
   z: number
 }
 
+interface IGetMapZones {
+  id: number
+  name: string
+  color: string
+}
+
 export interface IGetMapCellData {
   id: number
   position: IAxisPositions
-  colors: string[]
+  zones: number[]
   neighbors: number[]
 }
 
@@ -45,9 +55,10 @@ interface IGetMapMeta {
 
 export interface IGetMapData {
   meta: IGetMapMeta
-  assets: IGetMapAsset[]
+  assets: TGetMapAsset[]
   heroes: TGetMapHero[]
   textures: TGetMapTexture[]
+  zones: IGetMapZones[]
   cells: IGetMapCellData[]
 }
 
