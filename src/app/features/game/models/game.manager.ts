@@ -1,15 +1,24 @@
 // Types
 import type { IGetPlayersData } from '@core/shared/types';
 import type { BoardManager } from '@feature/game/models/board.manager';
-import type { HeroEntity } from '@feature/game/entities/hero.entity';
+import type { BaseHero } from '@feature/game/entities/heroes/base/base-hero';
 
 type DiceRoll = { d1: number; d2: number; sum: number };
 
 type PlayerState = {
   id: string
-  hero: HeroEntity
+  hero: BaseHero
   nickname: string
   orderRoll?: DiceRoll
+};
+
+type TurnListener = (player: PlayerState) => void;
+
+type MoveOutcome = {
+  ok: boolean
+  steps: number
+  path: number[]
+  hero: BaseHero
 };
 
 export class GameManager {
@@ -21,6 +30,7 @@ export class GameManager {
   private stepsThisTurn = 0;
 
   private readonly stepAnimMs = 1000;
+  private turnListeners: TurnListener[] = [];
 
   constructor(
     private readonly board: BoardManager,
@@ -44,9 +54,9 @@ export class GameManager {
     this.startTurn();
   }
 
-  public onCellClick(cellId: number) {
+  public onCellClick(cellId: number): MoveOutcome | null {
     if (!this.awaitingMove) {
-      return;
+      return null;
     }
 
     const player = this.players[this.turnIndex];
@@ -65,13 +75,15 @@ export class GameManager {
       } else {
         console.log(`[Ход ${player.id}] Нельзя сходить в клетку ${cellId}`);
       }
-      return;
+      return { ok: false, steps: result.steps, path: result.path, hero };
     }
 
     this.awaitingMove = false;
 
     const moveDuration = result.steps * this.stepAnimMs + 50;
     setTimeout(() => this.endTurn(), moveDuration);
+
+    return { ok: true, steps: result.steps, path: result.path, hero };
   }
 
   // ----------------- turn flow -----------------
@@ -82,6 +94,7 @@ export class GameManager {
     const roll = this.roll2d6();
     this.stepsThisTurn = roll.sum;
     this.awaitingMove = true;
+    this.notifyTurnChange(player);
 
     console.log(
       `[Ход ${player.nickname}] Бросок на ход: ${roll.d1} + ${roll.d2} = ${roll.sum}. Кликни клетку для перемещения (до ${roll.sum} шагов).`,
@@ -94,6 +107,20 @@ export class GameManager {
 
     this.turnIndex = (this.turnIndex + 1) % this.players.length;
     this.startTurn();
+  }
+
+  public onTurnChange(listener: TurnListener) {
+    this.turnListeners.push(listener);
+  }
+
+  public getActivePlayer() {
+    return this.players[this.turnIndex] ?? null;
+  }
+
+  private notifyTurnChange(player: PlayerState) {
+    for (const listener of this.turnListeners) {
+      listener(player);
+    }
   }
 
   // ----------------- order -----------------
@@ -178,8 +205,4 @@ export class GameManager {
     return { d1, d2, sum: d1 + d2 };
   }
 
-  private getHeroId(hero: HeroEntity, fallbackIndex: number) {
-    const ud: any = hero.model?.userData;
-    return ud?.key ?? `P${fallbackIndex + 1}`;
-  }
 }

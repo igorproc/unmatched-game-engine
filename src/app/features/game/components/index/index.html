@@ -1,1 +1,16 @@
-<p>index works!</p>
+<div class="game-shell">
+  <div class="game-ui">
+    <app-deck
+      class="game-deck"
+      [playerName]="activePlayerName"
+      [cards]="activePlayerDeck"
+    ></app-deck>
+  </div>
+
+  <game-ground
+    *ngIf="mapData"
+    [mapData]="mapData"
+    (cellClick)="handleCellClick($event)"
+    (boardReady)="onBoardReady($event)"
+  ></game-ground>
+</div>

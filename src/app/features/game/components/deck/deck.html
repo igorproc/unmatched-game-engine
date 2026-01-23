@@ -1,1 +1,9 @@
-<p>deck works!</p>
+<section class="deck">
+  <header class="deck__header" *ngIf="playerName">
+    Карты игрока: {{ playerName }}
+  </header>
+
+  <div class="deck__list">
+    <app-card *ngFor="let card of cards" [card]="card"></app-card>
+  </div>
+</section>

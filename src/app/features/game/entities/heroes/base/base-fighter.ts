@@ -7,6 +7,7 @@ export interface IBaseFigtherEntityProperties {
 
 interface IBaseFigtherEntityState {
   hp: { current: number, max: number }
+  isAlive: boolean
 }
 
 export abstract class BaseFighter extends HeroEntity {
@@ -17,11 +18,13 @@ export abstract class BaseFighter extends HeroEntity {
 
     this.state = {
       hp: { current: properties.hp, max: properties.hp },
+      isAlive: true,
     };
   }
 
   protected onDeath() {
-    this.model.visible = false;
+    this.state.hp.current = 0;
+    this.state.isAlive = false;
   }
 
   public getHeroHp() {

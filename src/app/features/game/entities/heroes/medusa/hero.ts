@@ -30,8 +30,6 @@ export class MedusaHero extends BaseHero {
 
   public static override async setup(fighterProps: TGetMapHero) {
     const instance = new MedusaHero(fighterProps);
-    await instance.loadModel();
-
     return instance;
   }
 

@@ -12,4 +12,12 @@ export abstract class BaseHero extends BaseFighter {
   }
 
   public abstract applyPassiveAbility(): void;
+
+  public getHandDeck() {
+    return this.deck.getDeck();
+  }
+
+  public drawCards(count = 1) {
+    return this.deck.getCards(count);
+  }
 }

@@ -6,18 +6,8 @@ export class MedusaSidekick extends BaseFighter {
     super({ hp: 1 }, payload);
   }
 
-  protected override onDeath() {
-    if (!this.model) {
-      return;
-    }
-
-    this.model.visible = false;
-  }
-
   public static override async setup(payload: TGetMapHero): Promise<MedusaSidekick> {
     const instance = new MedusaSidekick(payload);
-    await instance.loadModel();
-
     return instance;
   }
 }
