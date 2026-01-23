@@ -22,6 +22,7 @@ import { LightningManager } from '@feature/game/models/lightning.manager';
 import { InteractionManager, Pickable } from '@feature/game/models/interaction.manager';
 // Utils
 import { TextureLoader, GuiHelper } from '@shared/utils/model';
+import { HeroMoveAnimation } from '@feature/game/utils/hero-move-animation';
 // Types
 import type { ElementRef } from '@angular/core';
 import type { IAxisPositions, IGetMapData, TGetMapHero } from '@core/shared/types';
@@ -60,17 +61,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
   private initialized = false;
   private animationFrameId?: number;
-
-  // Активные анимации перемещения
-  private activeMoveAnimations = new Map<BaseHero, {
-    model: ModelEntity;
-    path: number[];
-    currentEdgeIndex: number;
-    savedScale: THREE.Vector3;
-    startTime: number;
-    startPos: THREE.Vector3;
-    endPos: THREE.Vector3;
-  }>();
+  private heroMoveAnimation!: HeroMoveAnimation;
 
   constructor(
     private readonly ngZone: NgZone,
@@ -145,10 +136,12 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     try {
-      const delta = this.clock.getDelta();
-
-      // Обновляем анимации перемещения
-      this.updateMoveAnimations(delta);
+    const delta = this.clock.getDelta();
+    
+    // Обновляем анимации перемещения
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.update(delta);
+    }
 
       if (this.controls) {
         this.controls.update();
@@ -167,6 +160,16 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
     // Инициализируем Clock для анимаций
     this.clock = new THREE.Clock();
+
+    // Инициализируем анимацию перемещения героев
+    this.heroMoveAnimation = new HeroMoveAnimation({
+      boardManager: this.boardManager,
+      scene: this.scene,
+      clock: this.clock,
+      heroOffsets: this.heroModelOffsets,
+      heroModels: this.heroModels,
+      setModelPositionInCell: (model, offset) => this.setModelPositionInCell(model, offset),
+    });
 
     // Raycaster
     this.initRaycaster();
@@ -306,7 +309,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.activeMoveAnimations.clear();
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.clear();
+    }
 
     if (this.animationFrameId !== undefined) {
       cancelAnimationFrame(this.animationFrameId);
@@ -352,145 +357,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   public animateHeroMove(hero: BaseHero, path: number[]) {
-    const model = this.heroModels.get(hero);
-    if (!model || path.length < 2) {
-      return;
-    }
-
-    this.stopHeroAnimation(hero);
-
-    const savedScale = model.getWorldScale(new THREE.Vector3());
-
-    const currentCell = this.boardManager.getCellById(hero.getHeroPositionCell());
-    if (currentCell && model.parent === currentCell) {
-      currentCell.remove(model);
-    }
-
-    model.scale.copy(savedScale);
-    if (model.parent) {
-      model.parent.remove(model);
-    }
-    this.scene.add(model);
-
-    this.startEdgeAnimation(hero, model, path, 0, savedScale);
-  }
-
-  private stopHeroAnimation(hero: BaseHero) {
-    const animation = this.activeMoveAnimations.get(hero);
-    if (!animation) {
-      return;
-    }
-
-    const currentCell = this.boardManager.getCellById(hero.getHeroPositionCell());
-    if (currentCell && animation.model.parent === this.scene) {
-      this.scene.remove(animation.model);
-      currentCell.add(animation.model);
-    }
-    this.activeMoveAnimations.delete(hero);
-  }
-
-  private startEdgeAnimation(
-    hero: BaseHero,
-    model: ModelEntity,
-    path: number[],
-    edgeIndex: number,
-    savedScale: THREE.Vector3,
-  ) {
-    if (edgeIndex >= path.length - 1) {
-      this.finishHeroMove(hero, model, path[path.length - 1], savedScale);
-      return;
-    }
-
-    const startCellId = path[edgeIndex];
-    const endCellId = path[edgeIndex + 1];
-
-    const startCell = this.boardManager.getCellById(startCellId);
-    const endCell = this.boardManager.getCellById(endCellId);
-
-    if (!startCell || !endCell) {
-      this.finishHeroMove(hero, model, startCellId, savedScale);
-      return;
-    }
-
-    this.boardManager.container.updateMatrixWorld(true);
-
-    const startPos = new THREE.Vector3();
-    const endPos = new THREE.Vector3();
-    startCell.getWorldPosition(startPos);
-    endCell.getWorldPosition(endPos);
-
-    // Учитываем offset героя
-    const offset = this.heroModelOffsets.get(hero);
-    if (offset) {
-      startPos.y += offset.y ?? 0;
-      endPos.y += offset.y ?? 0;
-    } else {
-      startPos.y += 0.12; // Дефолтная высота
-      endPos.y += 0.12;
-    }
-
-    // Устанавливаем начальную позицию
-    model.position.copy(startPos);
-
-    // Сохраняем состояние анимации
-    this.activeMoveAnimations.set(hero, {
-      model,
-      path,
-      currentEdgeIndex: edgeIndex,
-      savedScale,
-      startTime: this.clock.getElapsedTime(),
-      startPos: startPos.clone(),
-      endPos: endPos.clone(),
-    });
-
-    // Обновляем позицию героя в логике
-    hero.changeHeroPositionCell(startCellId);
-  }
-
-  private finishHeroMove(hero: BaseHero, model: ModelEntity, finalCellId: number, savedScale: THREE.Vector3) {
-    const finalCell = this.boardManager.getCellById(finalCellId);
-    const offset = this.heroModelOffsets.get(hero);
-
-    if (finalCell && offset) {
-      if (model.parent === this.scene) {
-        this.scene.remove(model);
-      }
-
-      finalCell.add(model);
-      this.setModelPositionInCell(model, offset);
-      hero.changeHeroPositionCell(finalCellId);
-    }
-
-    this.activeMoveAnimations.delete(hero);
-  }
-
-  private updateMoveAnimations(delta: number) {
-    const elapsedTime = this.clock.getElapsedTime();
-    const edgeDuration = 0.8; // секунды
-
-    for (const [hero, animation] of this.activeMoveAnimations.entries()) {
-      const elapsed = elapsedTime - animation.startTime;
-      const progress = Math.min(elapsed / edgeDuration, 1);
-
-      // Используем ease-in-out для плавности
-      const easedProgress = progress < 0.5
-        ? 2 * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
-      // Интерполируем позицию
-      animation.model.position.lerpVectors(animation.startPos, animation.endPos, easedProgress);
-
-      if (progress >= 1) {
-        // Ребро пройдено, переходим к следующему
-        const nextEdgeIndex = animation.currentEdgeIndex + 1;
-        this.startEdgeAnimation(
-          hero,
-          animation.model,
-          animation.path,
-          nextEdgeIndex,
-          animation.savedScale,
-        );
-      }
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.startMove(hero, path);
     }
   }
 
