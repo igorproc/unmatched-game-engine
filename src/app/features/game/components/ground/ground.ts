@@ -19,7 +19,7 @@ import { GameManager } from '@feature/game/models/game.manager';
 import { LightningManager } from '@feature/game/models/lightning.manager';
 import { InteractionManager, Pickable } from '@feature/game/models/interaction.manager';
 // Utils
-import { ModelLoader, TextureLoader, GuiHelper } from '@/shared/utils/model';
+import { ModelLoader, TextureLoader, GuiHelper } from '@shared/utils/model';
 import { BFSAlgoSearchPath } from '@shared/utils/bfs'
 // Types
 import type { ElementRef } from '@angular/core';

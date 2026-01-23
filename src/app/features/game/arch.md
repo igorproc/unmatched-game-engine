@@ -20,8 +20,8 @@
 - - soon
 - - model.entity - модель (подгрузка 3D ассета, установка базовых значений)
 - models
-- - board.manager - UI, поле, переходы между клетками, рендер поля
-- - game.manager - Logic, очередность хода, поочередное передвижение
+- - board.manager - UI, поле, переходы между клетками, рендер поля (use hero/factory, cell, connection, model)
+- - game.manager - Logic, очередность хода, поочередное передвижение (payload: game.manager)
 - - interaction.manager - Util, Raycaster
 - - lightning.manager - UI, свет
 ***

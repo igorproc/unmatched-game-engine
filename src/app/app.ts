@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { GameGround } from './features/game/ground/ground';
+import { GameGround } from '@feature/game/components/ground/ground';
 
 @Component({
   selector: 'app-root',
