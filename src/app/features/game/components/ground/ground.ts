@@ -11,7 +11,7 @@ import {
   ChangeDetectorRef,
   Output,
   EventEmitter,
-  Input,
+  input,
   NgZone,
 } from '@angular/core';
 import * as THREE from 'three';
@@ -40,7 +40,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('groundRender') $canvas!: ElementRef<HTMLCanvasElement>;
   @Output() cellClick = new EventEmitter<number>();
   @Output() boardReady = new EventEmitter<BoardManager>();
-  @Input({ required: true }) mapData!: IGetMapData;
+
+  public readonly mapData = input.required<IGetMapData>();
 
   private boardManager!: BoardManager;
   private guiHelper!: GuiHelper;
@@ -59,7 +60,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
   private initialized = false;
   private animationFrameId?: number;
-  
+
   // Активные анимации перемещения
   private activeMoveAnimations = new Map<BaseHero, {
     model: ModelEntity;
@@ -76,21 +77,16 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
-  ngAfterViewInit() {
-    // Даём Angular время для полной инициализации ViewChild
-    setTimeout(() => {
-      this.tryInitialize();
-    }, 0);
+  async ngAfterViewInit() {
+    await this.tryInitialize();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    // Когда mapData установлен через @Input
-    if (changes['mapData']) {
-      // Даём время для инициализации ViewChild, если он ещё не готов
-      setTimeout(() => {
-        this.tryInitialize();
-      }, 0);
+  async ngOnChanges(changes: SimpleChanges) {
+    if (!changes['mapData']) {
+      return;
     }
+
+    await this.tryInitialize();
   }
 
   private async tryInitialize() {
@@ -98,7 +94,6 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    // Проверяем, что canvas действительно доступен
     if (!this.$canvas || !this.$canvas.nativeElement) {
       console.warn('[Ground] Canvas not ready yet, waiting...');
       setTimeout(() => this.tryInitialize(), 100);
@@ -113,12 +108,10 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     this.initialized = true;
-    
-    // Создаём BoardManager здесь
-    this.boardManager = new BoardManager(this.mapData);
+
+    this.boardManager = new BoardManager(this.mapData());
     await this.boardManager.initHeroes();
-    
-    // Уведомляем родителя о готовности (в следующем тике для гарантии)
+
     this.ngZone.run(() => {
       try {
         this.boardReady.emit(this.boardManager);
@@ -127,7 +120,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
       }
     });
 
-    this.textureLoader = await TextureLoader.initLoad(this.mapData.textures);
+    this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
     this.guiHelper = new GuiHelper({});
 
     await this.init3DGround();
@@ -153,14 +146,14 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
     try {
       const delta = this.clock.getDelta();
-      
+
       // Обновляем анимации перемещения
       this.updateMoveAnimations(delta);
 
       if (this.controls) {
         this.controls.update();
       }
-      
+
       this.renderer.render(this.scene, this.camera);
     } catch (error) {
       console.error('[Ground] Error in animate loop:', error);
@@ -171,7 +164,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     // Main Components
     await this.initScene();
     this.initCamera();
-    
+
     // Инициализируем Clock для анимаций
     this.clock = new THREE.Clock();
 
@@ -183,59 +176,14 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
     // Textures
     await this.initHeroModels();
-    const texture = await this.textureLoader.getTexture(this.mapData.textures[0]);
+    const texture = await this.textureLoader.getTexture(this.mapData().textures[0]);
     this.boardManager.drawBackground(texture);
 
     // Models & Decoration
     this.scene.add(this.boardManager.container);
-    
-    // Отладочная информация
-    const canvas = this.$canvas.nativeElement;
-    const canvasRect = canvas.getBoundingClientRect();
-    
-    console.log('[Ground] Scene initialized:', {
-      sceneChildren: this.scene.children.length,
-      containerChildren: this.boardManager.container.children.length,
-      cells: this.boardManager.cells.length,
-      heroes: this.boardManager.heroes.length,
-      cameraPosition: { 
-        x: this.camera.position.x, 
-        y: this.camera.position.y, 
-        z: this.camera.position.z 
-      },
-      cameraTarget: this.camera.getWorldDirection(new THREE.Vector3()),
-      rendererSize: { 
-        width: this.renderer.domElement.width, 
-        height: this.renderer.domElement.height 
-      },
-      canvasInfo: {
-        offsetWidth: canvas.offsetWidth,
-        offsetHeight: canvas.offsetHeight,
-        clientWidth: canvas.clientWidth,
-        clientHeight: canvas.clientHeight,
-        boundingRect: {
-          width: canvasRect.width,
-          height: canvasRect.height,
-          top: canvasRect.top,
-          left: canvasRect.left,
-        },
-        visible: canvas.offsetWidth > 0 && canvas.offsetHeight > 0,
-        inViewport: canvasRect.width > 0 && canvasRect.height > 0,
-      },
-      rendererInfo: {
-        pixelRatio: this.renderer.getPixelRatio(),
-        shadowMapEnabled: this.renderer.shadowMap.enabled,
-        clearColor: this.renderer.getClearColor(new THREE.Color()),
-      },
-    });
 
     // Делаем первый рендер для проверки
-    try {
-      this.renderer.render(this.scene, this.camera);
-      console.log('[Ground] First render completed successfully');
-    } catch (error) {
-      console.error('[Ground] First render failed:', error);
-    }
+    this.renderer.render(this.scene, this.camera);
 
     // Other
     this.tempHelpers();
@@ -293,24 +241,24 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     try {
-      this.renderer = new THREE.WebGLRenderer({ 
-        canvas: canvas, 
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
         antialias: true,
         alpha: false,
         powerPreference: 'high-performance',
       });
-      
+
       const width = canvas.clientWidth || window.innerWidth;
       const height = canvas.clientHeight || window.innerHeight;
-      
+
       this.renderer.setSize(width, height, false);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      
+
       // Устанавливаем цвет фона
       this.renderer.setClearColor(0x87ceeb, 1); // Небесно-голубой цвет
-      
+
       console.log('[Ground] Renderer initialized:', {
         canvasSize: { width: canvas.width, height: canvas.height },
         canvasClientSize: { width: canvas.clientWidth, height: canvas.clientHeight },
@@ -358,10 +306,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    // Останавливаем все анимации
     this.activeMoveAnimations.clear();
-    
-    // Останавливаем основной цикл рендеринга
+
     if (this.animationFrameId !== undefined) {
       cancelAnimationFrame(this.animationFrameId);
     }
@@ -369,6 +315,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
   @HostListener('window:resize')
   onResize() {
+    console.log(this.camera);
     this.camera.aspect = window.innerWidth / window.innerHeight;
 
     this.camera.updateProjectionMatrix();
@@ -376,7 +323,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private async initHeroModels() {
-    const heroAssets = this.mapData.heroes;
+    const heroAssets = this.mapData().heroes;
 
     await Promise.all(
       heroAssets.map(async heroAsset => {
@@ -410,40 +357,36 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    // Останавливаем предыдущую анимацию, если есть
     this.stopHeroAnimation(hero);
 
-    // Сохраняем scale перед перемещением
-    const savedScale = new THREE.Vector3().copy(model.scale);
+    const savedScale = model.getWorldScale(new THREE.Vector3());
 
-    // Удаляем модель из текущей клетки
     const currentCell = this.boardManager.getCellById(hero.getHeroPositionCell());
     if (currentCell && model.parent === currentCell) {
       currentCell.remove(model);
     }
 
-    // Восстанавливаем scale и добавляем в сцену для анимации
     model.scale.copy(savedScale);
     if (model.parent) {
       model.parent.remove(model);
     }
     this.scene.add(model);
 
-    // Начинаем анимацию первого ребра
     this.startEdgeAnimation(hero, model, path, 0, savedScale);
   }
 
   private stopHeroAnimation(hero: BaseHero) {
     const animation = this.activeMoveAnimations.get(hero);
-    if (animation) {
-      // Возвращаем модель в клетку, если анимация прервана
-      const currentCell = this.boardManager.getCellById(hero.getHeroPositionCell());
-      if (currentCell && animation.model.parent === this.scene) {
-        this.scene.remove(animation.model);
-        currentCell.add(animation.model);
-      }
-      this.activeMoveAnimations.delete(hero);
+    if (!animation) {
+      return;
     }
+
+    const currentCell = this.boardManager.getCellById(hero.getHeroPositionCell());
+    if (currentCell && animation.model.parent === this.scene) {
+      this.scene.remove(animation.model);
+      currentCell.add(animation.model);
+    }
+    this.activeMoveAnimations.delete(hero);
   }
 
   private startEdgeAnimation(
@@ -454,7 +397,6 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     savedScale: THREE.Vector3,
   ) {
     if (edgeIndex >= path.length - 1) {
-      // Достигли конечной клетки
       this.finishHeroMove(hero, model, path[path.length - 1], savedScale);
       return;
     }
@@ -470,10 +412,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    // Обновляем матрицы для получения мировых координат
     this.boardManager.container.updateMatrixWorld(true);
 
-    // Получаем мировые позиции клеток
     const startPos = new THREE.Vector3();
     const endPos = new THREE.Vector3();
     startCell.getWorldPosition(startPos);
@@ -512,19 +452,15 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     const offset = this.heroModelOffsets.get(hero);
 
     if (finalCell && offset) {
-      // Удаляем из сцены
       if (model.parent === this.scene) {
         this.scene.remove(model);
       }
-      
-      // Возвращаем в клетку
+
       finalCell.add(model);
-      model.scale.copy(savedScale);
       this.setModelPositionInCell(model, offset);
       hero.changeHeroPositionCell(finalCellId);
     }
 
-    // Удаляем анимацию
     this.activeMoveAnimations.delete(hero);
   }
 

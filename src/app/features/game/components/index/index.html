@@ -7,10 +7,11 @@
     ></app-deck>
   </div>
 
-  <game-ground
-    *ngIf="mapData"
-    [mapData]="mapData"
-    (cellClick)="handleCellClick($event)"
-    (boardReady)="onBoardReady($event)"
-  ></game-ground>
+  @if (mapData()) {
+    <game-ground
+      [mapData]="mapData()!"
+      (cellClick)="handleCellClick($event)"
+      (boardReady)="onBoardReady($event)"
+    />
+  }
 </div>

@@ -75,6 +75,7 @@ export class GameManager {
       } else {
         console.log(`[Ход ${player.id}] Нельзя сходить в клетку ${cellId}`);
       }
+
       return { ok: false, steps: result.steps, path: result.path, hero };
     }
 

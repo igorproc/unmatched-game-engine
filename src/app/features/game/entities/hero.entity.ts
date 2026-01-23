@@ -1,6 +1,6 @@
 // Types
-import type { TGetMapHero } from '@core/shared/types';
-import type { IHeroUserData } from '@feature/game/types/map';
+import type {TGetMapHero} from '@core/shared/types';
+import type {IHeroUserData} from '@feature/game/types/map';
 
 const HERO = {
   TEMP_MOVE_STEPS: 100
@@ -21,8 +21,7 @@ export class HeroEntity {
   }
 
   public static async setup(payload: TGetMapHero) {
-    const instance = new HeroEntity(payload);
-    return instance;
+    return new HeroEntity(payload);
   }
 
   public getHeroPositionCell() {

@@ -1,29 +1,33 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { signal, Component, OnInit, ViewChild } from '@angular/core';
+
 import { GameGround } from '@feature/game/components/ground/ground';
 import { Deck } from '@feature/game/components/deck/deck';
-import { BoardManager } from '@feature/game/models/board.manager';
-import { GameManager } from '@feature/game/models/game.manager';
+
 import { GameApiService } from '@core/services/game-api.service';
 import { UserApiService } from '@core/services/user-api.service';
+
+import { BoardManager } from '@feature/game/models/board.manager';
+import { GameManager } from '@feature/game/models/game.manager';
+
 import type { IAbilityCard } from '@feature/game/shared/types';
 import type { IGetMapData, IGetPlayersData } from '@core/shared/types';
 
 @Component({
-  selector: 'app-index',
+  selector: 'game-index',
   standalone: true,
-  imports: [NgIf, GameGround, Deck],
+  imports: [GameGround, Deck],
   templateUrl: './index.html',
   styleUrl: './index.scss',
 })
-export class Index implements OnInit {
+export class Game implements OnInit {
   @ViewChild(GameGround) private ground?: GameGround;
 
   public activePlayerName = '';
   public activePlayerDeck: IAbilityCard[] = [];
 
-  public mapData?: IGetMapData;
-  private playersData?: IGetPlayersData;
+  public mapData = signal<IGetMapData | null>(null);
+  private playersData = signal<IGetPlayersData | null>(null);
+
   private boardManager?: BoardManager;
   private gameManager?: GameManager;
 
@@ -38,20 +42,18 @@ export class Index implements OnInit {
       this.userApi.getSessionPlayers(),
     ]);
 
-    this.mapData = map;
-    this.playersData = players;
-    // BoardManager будет создан в ground
+    this.mapData.set(map);
+    this.playersData.set(players);
   }
 
   public onBoardReady(boardManager: BoardManager) {
-    if (!this.playersData) {
+    if (!this.playersData()) {
       return;
     }
 
     this.boardManager = boardManager;
 
-    // Создаём GameManager после того, как BoardManager готов
-    this.gameManager = new GameManager(this.boardManager, this.playersData);
+    this.gameManager = new GameManager(this.boardManager, this.playersData()!);
     this.gameManager.onTurnChange(player => {
       this.activePlayerName = player.nickname;
       this.activePlayerDeck = player.hero.getHandDeck();
