@@ -3,21 +3,21 @@ import * as THREE from 'three';
 // Entities
 import { CellEntity } from '@feature/game/entities/cell.entity';
 import { ConnectionsEntity } from '@feature/game/entities/connection.entity';
-import { HeroEntity } from '@feature/game/entities/hero.entity';
+import { BaseHero } from '@feature/game/entities/heroes/base/base-hero';
 import { HeroFactory } from '@feature/game/entities/heroes/factory';
 // Utils
 import { BFSAlgoSearchPath } from '@shared/utils/bfs';
 // Types
-import type { IGetMapData, TGetMapAsset, TGetMapHero } from '@core/shared/types';
+import type { IGetMapData, TGetMapHero } from '@core/shared/types';
 import { EHeroKeys } from '@feature/game/shared/types';
 
-interface IMoveResult { ok: boolean, steps: number }
+interface IMoveResult { ok: boolean, steps: number, path: number[] }
 
 export class BoardManager {
   private bfsPathAlgo!: BFSAlgoSearchPath;
 
   public cells: CellEntity[] = [];
-  public heroes: HeroEntity[] = [];
+  public heroes: BaseHero[] = [];
   public decorations: THREE.Mesh[] = [];
   public connections!: ConnectionsEntity;
 
@@ -92,30 +92,11 @@ export class BoardManager {
   }
 
   // Heroes
-  private attachHeroModelToCell(entity: HeroEntity, payload: TGetMapHero) {
-    if (
-      !entity?.model ||
-      !Object.getOwnPropertyNames(payload.attach).includes('cellId')
-    ) {
-      return;
-    }
-    const model = entity.model;
-
-    const item = this
-      .cells
-      .find(cell => cell.userData['id'] === payload.attach.cellId);
-    item!.add(model);
-
-    entity.changeHeroPositionCell(model.userData['id']);
-    entity.setModelPositionInCell();
-  }
-
-  public async drawHeroModels() {
+  public async initHeroes() {
     const cb = async (payload: TGetMapHero) => {
       const heroModel = await HeroFactory.createHero(payload, payload.key as EHeroKeys);
 
       this.heroes.push(heroModel);
-      this.attachHeroModelToCell(heroModel, payload);
     }
 
     await Promise.all(
@@ -131,35 +112,10 @@ export class BoardManager {
     this.bfsPathAlgo.setForbiddenIds(correctIds);
   }
 
-  private temp1(hero: HeroEntity, path: number[]) {
-    if (path.length === 0) {
-      console.log('Путь завершен');
-      return;
-    }
-
-    const nextCellId = path[0];
-    const remainingPath = path.slice(1);
-
-    const targetCell = this.cellById.get(nextCellId);
-    if (targetCell && hero.model) {
-      targetCell.add(hero.model);
-
-      hero.setModelPositionInCell();
-      hero.changeHeroPositionCell(nextCellId);
-    }
-
-    if (remainingPath.length > 0) {
-      const timer = setTimeout(() => {
-        clearTimeout(timer);
-        this.temp1(hero, remainingPath);
-      }, 1000);
-    }
-  }
-
-  public moveHeroToCell(hero: HeroEntity, goalId: number): IMoveResult {
+  public moveHeroToCell(hero: BaseHero, goalId: number): IMoveResult {
     const startId = hero.getHeroPositionCell();
     if (startId === goalId) {
-      return { ok: false, steps: 0 };
+      return { ok: false, steps: 0, path: [] };
     }
 
     const [
@@ -171,22 +127,25 @@ export class BoardManager {
     ]
 
     if (!path || !Math.max(0, path.length - 1)) {
-      return { ok: false, steps: 0 };
+      return { ok: false, steps: 0, path: [] };
     }
 
     if ((path.length - 1) > maxSteps) {
-      return { ok: false, steps: path.length - 1 };
+      return { ok: false, steps: path.length - 1, path };
     }
 
-    this.temp1(hero, path);
     hero.changeHeroPositionCell(goalId);
     this.updateForbiddenCells();
 
-    return { ok: true, steps: path.length - 1 };
+    return { ok: true, steps: path.length - 1, path };
   }
 
   public getPath(startId: number, goalId: number) {
     return this.bfsPathAlgo.getPath(startId, goalId);
+  }
+
+  public getCellById(id: number) {
+    return this.cellById.get(id);
   }
 
   // Setup

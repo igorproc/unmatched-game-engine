@@ -1,8 +1,8 @@
-import { BaseHero } from '@feature/game/entities/heroes/base/base-hero';
-import { MedusaDeck } from '@feature/game/entities/heroes/medusa/deck';
-import { MedusaSidekick } from '@feature/game/entities/heroes/medusa/sidekicks';
+import {BaseHero} from '@feature/game/entities/heroes/base/base-hero';
+import {MedusaDeck} from '@feature/game/entities/heroes/medusa/deck';
+import {MedusaSidekick} from '@feature/game/entities/heroes/medusa/sidekicks';
 
-import type { TGetMapHero } from '@core/shared/types';
+import type {TGetMapHero} from '@core/shared/types';
 
 export class MedusaHero extends BaseHero {
   protected override deck: MedusaDeck;
@@ -29,10 +29,7 @@ export class MedusaHero extends BaseHero {
   }
 
   public static override async setup(fighterProps: TGetMapHero) {
-    const instance = new MedusaHero(fighterProps);
-    await instance.loadModel();
-
-    return instance;
+    return new MedusaHero(fighterProps);
   }
 
   applyPassiveAbility(): void {}

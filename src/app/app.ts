@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { GameGround } from '@feature/game/components/ground/ground';
+
+import { Game } from '@feature/game/components/index';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, GameGround],
+  imports: [RouterOutlet, Game],
   templateUrl: './app.html',
   standalone: true,
   styleUrl: './app.scss'

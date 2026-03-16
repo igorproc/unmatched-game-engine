@@ -1,0 +1,51 @@
+.card {
+  width: 180px;
+  min-height: 260px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #1f1f24;
+  color: #f5f5f5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: inherit;
+}
+
+.card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card__title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.card__type {
+  color: #f0c96a;
+}
+
+.card__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.card__boost {
+  font-size: 14px;
+  color: #8ddc86;
+}
+
+.card__text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #c5c5d2;
+  margin: 0;
+}

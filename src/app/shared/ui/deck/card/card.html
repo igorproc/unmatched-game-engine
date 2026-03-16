@@ -1,1 +1,13 @@
-<p>card works!</p>
+<article class="card">
+  <header class="card__header">
+    <span class="card__title">{{ card.title }}</span>
+    <span class="card__type">{{ card.type }}</span>
+  </header>
+
+  <div class="card__stats">
+    <span class="card__value">{{ card.value }}</span>
+    <span class="card__boost">+{{ card.boost }}</span>
+  </div>
+
+  <p class="card__text">{{ card.text }}</p>
+</article>

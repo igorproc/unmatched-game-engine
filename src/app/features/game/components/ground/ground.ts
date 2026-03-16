@@ -2,29 +2,33 @@
 import {
   Component,
   AfterViewInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
   ViewChild,
   HostListener,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Output,
+  EventEmitter,
+  input,
   NgZone,
 } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Water } from 'three/addons/objects/Water.js';
-// Services
-import { GameApiService } from '@core/services/game-api.service';
-import { UserApiService } from '@core/services/user-api.service';
 // Models
 import { BoardManager } from '@feature/game/models/board.manager';
-import { GameManager } from '@feature/game/models/game.manager';
 import { LightningManager } from '@feature/game/models/lightning.manager';
 import { InteractionManager, Pickable } from '@feature/game/models/interaction.manager';
 // Utils
-import { ModelLoader, TextureLoader, GuiHelper } from '@shared/utils/model';
-import { BFSAlgoSearchPath } from '@shared/utils/bfs'
+import { TextureLoader, GuiHelper } from '@shared/utils/model';
+import { HeroMoveAnimation } from '@feature/game/utils/hero-move-animation';
 // Types
 import type { ElementRef } from '@angular/core';
-import type {IGetMapAsset, IGetMapData, IGetPlayersData, TGetMapAsset} from '@core/shared/types';
-import {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { IAxisPositions, IGetMapData, TGetMapHero } from '@core/shared/types';
+import type { BaseHero } from '@feature/game/entities/heroes/base/base-hero';
+import { DEFAULT_HERO_MODEL_CELL_POSITION, MAP_HERO_MODEL_SCALE } from '@feature/game/shared/const';
+import { ModelEntity } from '@feature/game/entities/model.entity';
 
 @Component({
   selector: 'game-ground',
@@ -33,39 +37,81 @@ import {GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GameGround implements AfterViewInit {
+export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('groundRender') $canvas!: ElementRef<HTMLCanvasElement>;
+  @Output() cellClick = new EventEmitter<number>();
+  @Output() boardReady = new EventEmitter<BoardManager>();
 
-  private mapData!: IGetMapData;
-  private userData!: IGetPlayersData;
+  public readonly mapData = input.required<IGetMapData>();
 
   private boardManager!: BoardManager;
-  private gameManager!: GameManager;
-
   private guiHelper!: GuiHelper;
   private interactionManager!: InteractionManager;
 
-  private modelLoader!: ModelLoader;
   private textureLoader!: TextureLoader;
+
+  private heroModels = new Map<BaseHero, ModelEntity>();
+  private heroModelOffsets = new Map<BaseHero, IAxisPositions>();
 
   private renderer!: THREE.WebGLRenderer;
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
   private controls!: OrbitControls;
+  private clock!: THREE.Clock;
+
+  private initialized = false;
+  private animationFrameId?: number;
+  private heroMoveAnimation!: HeroMoveAnimation;
 
   constructor(
-    private readonly gameApi: GameApiService,
-    private readonly userApi: UserApiService,
     private readonly ngZone: NgZone,
+    private readonly cdr: ChangeDetectorRef,
   ) {}
 
   async ngAfterViewInit() {
-    await this.dataFetcher()
+    await this.tryInitialize();
+  }
 
-    this.modelLoader = await ModelLoader.initLoad(this.mapData.assets);
-    this.textureLoader = await TextureLoader.initLoad(this.mapData.textures);
+  async ngOnChanges(changes: SimpleChanges) {
+    if (!changes['mapData']) {
+      return;
+    }
 
-    this.boardManager = new BoardManager(this.mapData);
+    await this.tryInitialize();
+  }
+
+  private async tryInitialize() {
+    if (this.initialized || !this.mapData) {
+      return;
+    }
+
+    if (!this.$canvas || !this.$canvas.nativeElement) {
+      console.warn('[Ground] Canvas not ready yet, waiting...');
+      setTimeout(() => this.tryInitialize(), 100);
+      return;
+    }
+
+    const canvas = this.$canvas.nativeElement;
+    if (!canvas || canvas.offsetWidth === 0 || canvas.offsetHeight === 0) {
+      console.warn('[Ground] Canvas has zero size, waiting...');
+      setTimeout(() => this.tryInitialize(), 100);
+      return;
+    }
+
+    this.initialized = true;
+
+    this.boardManager = new BoardManager(this.mapData());
+    await this.boardManager.initHeroes();
+
+    this.ngZone.run(() => {
+      try {
+        this.boardReady.emit(this.boardManager);
+      } catch (error) {
+        console.error('[Ground] Error emitting boardReady:', error);
+      }
+    });
+
+    this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
     this.guiHelper = new GuiHelper({});
 
     await this.init3DGround();
@@ -75,21 +121,36 @@ export class GameGround implements AfterViewInit {
     });
   }
 
-  private async dataFetcher() {
-    const [map, players] = await Promise.all([
-      this.gameApi.getMapData(),
-      this.userApi.getSessionPlayers(),
-    ])
-
-    this.mapData = map;
-    this.userData = players;
-  }
-
   private animate() {
-    requestAnimationFrame(() => this.animate())
+    if (!this.renderer || !this.scene || !this.camera) {
+      // Если компоненты не готовы, не запускаем анимацию
+      return;
+    }
 
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera)
+    this.animationFrameId = requestAnimationFrame(() => this.animate());
+
+    if (!this.clock) {
+      // Если clock ещё не инициализирован, просто рендерим
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+
+    try {
+    const delta = this.clock.getDelta();
+    
+    // Обновляем анимации перемещения
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.update(delta);
+    }
+
+      if (this.controls) {
+        this.controls.update();
+      }
+
+      this.renderer.render(this.scene, this.camera);
+    } catch (error) {
+      console.error('[Ground] Error in animate loop:', error);
+    }
   }
 
   private async init3DGround() {
@@ -97,8 +158,18 @@ export class GameGround implements AfterViewInit {
     await this.initScene();
     this.initCamera();
 
-    // Game Manager
-    this.gameManager = new GameManager(this.boardManager, this.userData);
+    // Инициализируем Clock для анимаций
+    this.clock = new THREE.Clock();
+
+    // Инициализируем анимацию перемещения героев
+    this.heroMoveAnimation = new HeroMoveAnimation({
+      boardManager: this.boardManager,
+      scene: this.scene,
+      clock: this.clock,
+      heroOffsets: this.heroModelOffsets,
+      heroModels: this.heroModels,
+      setModelPositionInCell: (model, offset) => this.setModelPositionInCell(model, offset),
+    });
 
     // Raycaster
     this.initRaycaster();
@@ -107,14 +178,15 @@ export class GameGround implements AfterViewInit {
     new LightningManager(this.scene);
 
     // Textures
-    await this.boardManager.drawHeroModels();
-    const texture = await this.textureLoader.getTexture(this.mapData.textures[0]);
+    await this.initHeroModels();
+    const texture = await this.textureLoader.getTexture(this.mapData().textures[0]);
     this.boardManager.drawBackground(texture);
-
-    this.gameManager.init();
 
     // Models & Decoration
     this.scene.add(this.boardManager.container);
+
+    // Делаем первый рендер для проверки
+    this.renderer.render(this.scene, this.camera);
 
     // Other
     this.tempHelpers();
@@ -144,10 +216,10 @@ export class GameGround implements AfterViewInit {
     })
 
     const heroFolder = this.guiHelper.addFolder('Heroes')
-    this.boardManager.heroes.forEach(hero => {
+    this.heroModels.forEach(model => {
       this.guiHelper.addModelControlsByPreset(
         'hero',
-        hero.model,
+        model,
         heroFolder,
       )
     })
@@ -165,8 +237,41 @@ export class GameGround implements AfterViewInit {
   private async initScene() {
     this.scene = new THREE.Scene();
 
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.$canvas.nativeElement, antialias: true });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    const canvas = this.$canvas.nativeElement;
+    if (!canvas) {
+      console.error('[Ground] Canvas element not found!');
+      throw new Error('Canvas element not found');
+    }
+
+    try {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+
+      const width = canvas.clientWidth || window.innerWidth;
+      const height = canvas.clientHeight || window.innerHeight;
+
+      this.renderer.setSize(width, height, false);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Устанавливаем цвет фона
+      this.renderer.setClearColor(0x87ceeb, 1); // Небесно-голубой цвет
+
+      console.log('[Ground] Renderer initialized:', {
+        canvasSize: { width: canvas.width, height: canvas.height },
+        canvasClientSize: { width: canvas.clientWidth, height: canvas.clientHeight },
+        rendererSize: { width, height },
+        pixelRatio: this.renderer.getPixelRatio(),
+      });
+    } catch (error) {
+      console.error('[Ground] Failed to initialize WebGL renderer:', error);
+      throw error;
+    }
   }
 
   private initCamera() {
@@ -178,7 +283,7 @@ export class GameGround implements AfterViewInit {
     );
 
     this.camera.position.set(0, 30, 20);
-    this.camera.lookAt(0, 0, -2);
+    this.camera.lookAt(0, 0, 0);
   }
 
   private initRaycaster() {
@@ -200,14 +305,83 @@ export class GameGround implements AfterViewInit {
   }
 
   private handleCellClick(id: number) {
-    this.gameManager.onCellClick(id);
+    this.cellClick.emit(id);
+  }
+
+  ngOnDestroy() {
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.clear();
+    }
+
+    if (this.animationFrameId !== undefined) {
+      cancelAnimationFrame(this.animationFrameId);
+    }
   }
 
   @HostListener('window:resize')
   onResize() {
+    console.log(this.camera);
     this.camera.aspect = window.innerWidth / window.innerHeight;
 
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  private async initHeroModels() {
+    const heroAssets = this.mapData().heroes;
+
+    await Promise.all(
+      heroAssets.map(async heroAsset => {
+        const hero = this.findHeroByAsset(heroAsset);
+        if (!hero) {
+          return;
+        }
+
+        const model = await ModelEntity.setup(
+          heroAsset,
+          { scale: heroAsset.scale || MAP_HERO_MODEL_SCALE },
+        );
+
+        model.userData = hero.heroData;
+
+        const cell = this.boardManager.getCellById(hero.getHeroPositionCell());
+        if (cell) {
+          cell.add(model);
+          this.setModelPositionInCell(model, this.getHeroCellOffset(heroAsset));
+        }
+
+        this.heroModels.set(hero, model);
+        this.heroModelOffsets.set(hero, this.getHeroCellOffset(heroAsset));
+      }),
+    );
+  }
+
+  public animateHeroMove(hero: BaseHero, path: number[]) {
+    if (this.heroMoveAnimation) {
+      this.heroMoveAnimation.startMove(hero, path);
+    }
+  }
+
+  private findHeroByAsset(asset: TGetMapHero) {
+    return this.boardManager.heroes.find(
+      hero => hero.heroData.key === asset.key && hero.getHeroPositionCell() === asset.attach.cellId,
+    );
+  }
+
+  private getHeroCellOffset(asset: TGetMapHero): IAxisPositions {
+    const position = asset.position?.cell;
+    return {
+      x: position?.x ?? DEFAULT_HERO_MODEL_CELL_POSITION.x,
+      y: position?.y ?? DEFAULT_HERO_MODEL_CELL_POSITION.y,
+      z: position?.z ?? DEFAULT_HERO_MODEL_CELL_POSITION.z,
+    };
+  }
+
+  private setModelPositionInCell(model: ModelEntity, offset: IAxisPositions) {
+    model.position.set(
+      offset.x,
+      offset.y ?? DEFAULT_HERO_MODEL_CELL_POSITION.y,
+      offset.z,
+    );
   }
 }

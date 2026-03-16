@@ -1,1 +1,17 @@
-<p>index works!</p>
+<div class="game-shell">
+  <div class="game-ui">
+    <app-deck
+      class="game-deck"
+      [playerName]="activePlayerName"
+      [cards]="activePlayerDeck"
+    ></app-deck>
+  </div>
+
+  @if (mapData()) {
+    <game-ground
+      [mapData]="mapData()!"
+      (cellClick)="handleCellClick($event)"
+      (boardReady)="onBoardReady($event)"
+    />
+  }
+</div>
