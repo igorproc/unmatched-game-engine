@@ -13,6 +13,7 @@ type PlayerState = {
 };
 
 type TurnListener = (player: PlayerState) => void;
+type MoveErrorListener = (message: string) => void;
 
 type MoveOutcome = {
   ok: boolean
@@ -31,6 +32,7 @@ export class GameManager {
 
   private readonly stepAnimMs = 1000;
   private turnListeners: TurnListener[] = [];
+  private errorListeners: MoveErrorListener[] = [];
 
   constructor(
     private readonly board: BoardManager,
@@ -65,15 +67,13 @@ export class GameManager {
     const startCellId = hero.getHeroPositionCell();
     const result = this.board.moveHeroToCell(hero, cellId);
 
-    if (!result.ok) {
+    if (!result.ok || result.steps > this.stepsThisTurn) {
       if (startCellId === cellId) {
-        console.log(`[Ход ${player.id}] Вы уже на клетке ${cellId}`);
-      } else if (result.steps > 0) {
-        console.log(
-          `[Ход ${player.id}] Нельзя сходить: нужно ${result.steps}, доступно ${this.stepsThisTurn}`,
-        );
+        this.notifyMoveError(`[Ход ${player.nickname}] Вы уже на клетке ${cellId}`);
+      } else if (result.steps > this.stepsThisTurn) {
+        this.notifyMoveError(`[Ход ${player.nickname}] Нельзя сходить: нужно ${result.steps}, доступно ${this.stepsThisTurn}`);
       } else {
-        console.log(`[Ход ${player.id}] Нельзя сходить в клетку ${cellId}`);
+        this.notifyMoveError(`[Ход ${player.nickname}] Нельзя сходить в клетку ${cellId}`);
       }
 
       return { ok: false, steps: result.steps, path: result.path, hero };
@@ -122,6 +122,17 @@ export class GameManager {
     for (const listener of this.turnListeners) {
       listener(player);
     }
+  }
+
+  public onMoveError(listener: MoveErrorListener) {
+    this.errorListeners.push(listener);
+  }
+
+  private notifyMoveError(message: string) {
+    for (const listener of this.errorListeners) {
+      listener(message);
+    }
+    console.warn(message);
   }
 
   // ----------------- order -----------------
