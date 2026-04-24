@@ -22,8 +22,8 @@ import type { IGetMapData, IGetPlayersData } from '@core/shared/types';
 export class Game implements OnInit {
   @ViewChild(GameGround) private ground?: GameGround;
 
-  public activePlayerName = '';
-  public activePlayerDeck: IAbilityCard[] = [];
+  public activePlayerName = signal('');
+  public activePlayerDeck = signal<IAbilityCard[]>([]);
 
   public mapData = signal<IGetMapData | null>(null);
   private playersData = signal<IGetPlayersData | null>(null);
@@ -55,8 +55,8 @@ export class Game implements OnInit {
 
     this.gameManager = new GameManager(this.boardManager, this.playersData()!);
     this.gameManager.onTurnChange(player => {
-      this.activePlayerName = player.nickname;
-      this.activePlayerDeck = player.hero.getHandDeck();
+      this.activePlayerName.set(player.nickname);
+      this.activePlayerDeck.set(player.hero.getHandDeck());
     });
     this.gameManager.init();
   }
