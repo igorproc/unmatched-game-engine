@@ -49,7 +49,7 @@ export class HeroMoveAnimation {
     // Получаем текущую клетку и обновляем матрицы для корректного получения мирового масштаба
     const currentCell = this.config.boardManager.getCellById(hero.getHeroPositionCell());
     if (currentCell) {
-      this.config.boardManager.container.updateMatrixWorld(true);
+      currentCell.updateWorldMatrix(true, false);
     }
 
     // Сохраняем оригинальный локальный scale модели (до удаления из клетки)
@@ -172,7 +172,8 @@ export class HeroMoveAnimation {
     }
 
     // Обновляем матрицы для получения мировых координат
-    this.config.boardManager.container.updateMatrixWorld(true);
+    startCell.updateWorldMatrix(true, false);
+    endCell.updateWorldMatrix(true, false);
 
     // Получаем мировые позиции клеток
     const startPos = new THREE.Vector3();
