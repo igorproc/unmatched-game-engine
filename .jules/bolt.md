@@ -1,0 +1,3 @@
+## 2026-04-25 - Angular Zone Change Detection Bottleneck with Three.js
+**Learning:** Three.js utilities like `OrbitControls` and custom `InteractionManager` attach high-frequency DOM event listeners (`pointermove`, `pointerdown`, etc.). If instantiated inside the default Angular context, every continuous mouse interaction (e.g., panning the camera) triggers a global Angular Change Detection cycle, severely degrading framerate.
+**Action:** Always instantiate high-frequency event listeners inside `ngZone.runOutsideAngular()`, and explicitly re-enter the Angular Zone using `ngZone.run()` ONLY when emitting relevant business logic events that affect the UI state.
