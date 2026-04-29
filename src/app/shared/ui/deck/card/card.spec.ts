@@ -14,6 +14,8 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+    component.card = { title: 'Test Card', description: 'A test card', type: 'spell' } as any; // Mock the required input
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 

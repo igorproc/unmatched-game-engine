@@ -193,7 +193,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private tempHelpers() {
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.ngZone.runOutsideAngular(() => {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    });
     // Blocking controls features
     // this.controls.enablePan = false;
     // this.controls.enableRotate = false;
@@ -287,7 +289,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initRaycaster() {
-    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    this.ngZone.runOutsideAngular(() => {
+      this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    });
 
     const cellRegisters: Pickable = {
       onPick: hit => {
@@ -295,7 +299,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
           return
         }
 
-        this.handleCellClick(hit.object.userData['id'])
+        this.ngZone.run(() => {
+          this.handleCellClick(hit.object.userData['id'])
+        });
       }
     }
 
