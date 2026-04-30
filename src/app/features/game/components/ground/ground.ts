@@ -114,9 +114,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
     this.guiHelper = new GuiHelper({});
 
-    await this.init3DGround();
-
-    this.ngZone.runOutsideAngular(() => {
+    await this.ngZone.runOutsideAngular(async () => {
+      await this.init3DGround();
       this.animate();
     });
   }
@@ -305,7 +304,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {
