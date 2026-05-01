@@ -1,0 +1,3 @@
+## 2026-05-01 - Prevent Angular Change Detection spam from Three.js high-frequency event listeners
+**Learning:** Three.js features like `OrbitControls` or custom `InteractionManager` components register high-frequency DOM listeners. If these are instantiated within the standard Angular Zone, they trigger unintended, heavy global change detection on every single frame, tick, or mouse movement.
+**Action:** When initializing Three.js environments within an Angular application, wrap the high-frequency event instantiations and animation loops within `ngZone.runOutsideAngular()`. To ensure business logic remains reactive, explicitly re-enter the Angular Zone using `ngZone.run()` only at the point where UI events must be emitted (e.g. standard click events).
