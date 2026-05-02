@@ -1,0 +1,3 @@
+## 2026-05-02 - [Angular Zone Optimization for Three.js Components]
+**Learning:** Three.js and Lil-gui objects that attach DOM event listeners (like `OrbitControls` and custom interaction managers) will heavily trigger Angular Change Detection on every single mouse movement, scroll, and pointerdown if instantiated inside the default Angular Zone. This will cause serious performance degradation and frame rate dropping in standard Angular/Three.js integrated apps.
+**Action:** Always wrap the instantiation of classes with high-frequency DOM listeners (e.g. `InteractionManager`, `OrbitControls`) inside `ngZone.runOutsideAngular()`. Explicitly re-enter the Angular Zone using `ngZone.run()` only when dispatching events that require the UI to update.
