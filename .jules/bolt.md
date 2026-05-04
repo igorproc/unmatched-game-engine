@@ -1,0 +1,3 @@
+## 2024-05-04 - Angular Change Detection Degradation from Three.js Controls
+**Learning:** Three.js auxiliary classes like `OrbitControls`, `InteractionManager`, and GUI tools (like `GuiHelper`/`lil-gui`) attach high-frequency DOM event listeners (`pointermove`, `wheel`, etc.). When instantiated inside the Angular Zone, these listeners trigger Angular's change detection cycle on every mouse movement, causing severe CPU spikes and dropped frames, even when no state changes.
+**Action:** Always instantiate `OrbitControls`, `InteractionManager`, and any GUI helpers inside `this.ngZone.runOutsideAngular()`. When these systems need to trigger UI updates (e.g., cell clicks), explicitly re-enter the zone using `this.ngZone.run()`.
