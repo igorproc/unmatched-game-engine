@@ -1,0 +1,3 @@
+## 2024-05-05 - Angular Change Detection Thrashing with Three.js
+**Learning:** High-frequency DOM events from Three.js tools (like `OrbitControls` or custom InteractionManagers capturing pointer moves/downs) will trigger an Angular Change Detection cycle for *every single frame or mouse movement* if instantiated inside the default Angular Zone. This severely degrades performance.
+**Action:** Always instantiate `OrbitControls` and custom event-heavy managers (e.g. InteractionManager) inside `ngZone.runOutsideAngular()`. Explicitly re-enter the Angular Zone using `ngZone.run()` only when emitting events that actually update the UI or business state (like clicks).
