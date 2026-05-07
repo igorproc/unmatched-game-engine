@@ -193,17 +193,22 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private tempHelpers() {
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    // Blocking controls features
-    // this.controls.enablePan = false;
-    // this.controls.enableRotate = false;
-    // Controls zoom config
-    // this.controls.enableDamping = true;
-    // this.controls.dampingFactor = 0.05;
-    // this.controls.minDistance = 15;
-    // this.controls.maxDistance = 30;
-    // this.controls.maxPolarAngle = Math.PI / 2.1;
-    // this.controls.target.set(0, 0, -2);
+    // ⚡ Bolt Optimization: Instantiate OrbitControls outside Angular zone.
+    // OrbitControls binds to pointer/mouse events. Running it outside the zone
+    // prevents unnecessary Change Detection runs on every mouse move over the canvas.
+    this.ngZone.runOutsideAngular(() => {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      // Blocking controls features
+      // this.controls.enablePan = false;
+      // this.controls.enableRotate = false;
+      // Controls zoom config
+      // this.controls.enableDamping = true;
+      // this.controls.dampingFactor = 0.05;
+      // this.controls.minDistance = 15;
+      // this.controls.maxDistance = 30;
+      // this.controls.maxPolarAngle = Math.PI / 2.1;
+      // this.controls.target.set(0, 0, -2);
+    });
 
     // Controls
     const cellFolder = this.guiHelper.addFolder('Cells')
@@ -287,25 +292,33 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initRaycaster() {
-    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    // ⚡ Bolt Optimization: Instantiate InteractionManager outside Angular zone.
+    // This prevents high-frequency DOM pointer events handled by Three.js raycasting
+    // from triggering continuous, expensive Angular Change Detection cycles.
+    this.ngZone.runOutsideAngular(() => {
+      this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
 
-    const cellRegisters: Pickable = {
-      onPick: hit => {
-        if (!hit.object.userData || !('id' in hit.object.userData)) {
-          return
+      const cellRegisters: Pickable = {
+        onPick: hit => {
+          if (!hit.object.userData || !('id' in hit.object.userData)) {
+            return
+          }
+
+          this.handleCellClick(hit.object.userData['id'])
         }
-
-        this.handleCellClick(hit.object.userData['id'])
       }
-    }
 
-    this.boardManager.cells.forEach(cell => {
-      this.interactionManager.register(cell, cellRegisters);
-    })
+      this.boardManager.cells.forEach(cell => {
+        this.interactionManager.register(cell, cellRegisters);
+      })
+    });
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    // ⚡ Bolt Optimization: Safely re-enter Angular zone when emitting UI-affecting events.
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {
