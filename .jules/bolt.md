@@ -1,0 +1,3 @@
+## 2026-05-07 - Angular Zone and Three.js Events
+**Learning:** Three.js components like `OrbitControls` and custom event handlers like `InteractionManager` attach high-frequency event listeners (e.g., pointerdown, mousemove) to the canvas DOM element. When initialized inside the Angular execution context, every single event fires an Angular Change Detection cycle for the entire application tree, causing severe performance bottlenecks.
+**Action:** Always wrap the instantiation of high-frequency DOM event listeners in Three.js implementations using `ngZone.runOutsideAngular()`. When an event occurs that *must* update the UI (like selecting a unit or cell), explicitly re-enter the Angular zone via `ngZone.run()` to trigger change detection only when necessary.
