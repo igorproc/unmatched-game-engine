@@ -14,7 +14,7 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('card', { id: 1, title: 'Test Card' }); await fixture.whenStable();
   });
 
   it('should create', () => {
