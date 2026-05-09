@@ -112,11 +112,13 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     });
 
     this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
-    this.guiHelper = new GuiHelper({});
 
-    await this.init3DGround();
-
-    this.ngZone.runOutsideAngular(() => {
+    // Performance: Initialize Three.js objects (like OrbitControls and InteractionManager)
+    // outside the Angular zone. This prevents their high-frequency DOM event listeners
+    // (e.g., pointermove, wheel) from triggering expensive, global Change Detection cycles.
+    await this.ngZone.runOutsideAngular(async () => {
+      this.guiHelper = new GuiHelper({});
+      await this.init3DGround();
       this.animate();
     });
   }
@@ -305,7 +307,10 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    // Re-enter Angular Zone for UI events to trigger Change Detection
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {

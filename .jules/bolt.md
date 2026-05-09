@@ -1,0 +1,3 @@
+## 2024-05-09 - [Angular Change Detection and Three.js]
+**Learning:** Initializing Three.js controls (`OrbitControls`, `InteractionManager`) inside the Angular Zone causes their high-frequency DOM event listeners (like `pointermove`, `wheel`) to trigger Angular's global Change Detection on every event, leading to significant CPU usage and performance degradation.
+**Action:** Always instantiate Three.js objects with DOM listeners inside `ngZone.runOutsideAngular()`, and explicitly re-enter the zone via `ngZone.run()` only when emitting UI-affecting business logic events.
