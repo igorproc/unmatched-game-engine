@@ -13,6 +13,7 @@ describe('Card', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(Card);
+    fixture.componentInstance.card = { title: "Test", description: "Test desc", type: "basic", range: 1, apply: () => {} } as any;
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
