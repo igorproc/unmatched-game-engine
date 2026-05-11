@@ -114,9 +114,10 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
     this.guiHelper = new GuiHelper({});
 
-    await this.init3DGround();
-
-    this.ngZone.runOutsideAngular(() => {
+    // ⚡ Bolt Performance Optimization: Prevent Three.js initialization and event listeners (like OrbitControls)
+    // from constantly triggering Angular change detection, which causes massive GC and CPU overhead.
+    await this.ngZone.runOutsideAngular(async () => {
+      await this.init3DGround();
       this.animate();
     });
   }
@@ -305,7 +306,11 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    // ⚡ Bolt Performance Optimization: Explicitly re-enter Angular zone
+    // only when emitting UI-affecting business logic events to trigger change detection.
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {

@@ -109,7 +109,9 @@ export class HeroMoveAnimation {
     const elapsedTime = this.config.clock.getElapsedTime();
     const edgeDuration = this.config.edgeDuration!;
 
-    for (const [hero, animation] of this.activeAnimations.entries()) {
+    // ⚡ Bolt Performance Optimization: Iterate over Map directly instead of using .entries()
+    // to avoid allocating a new iterator object on every single frame in the render loop.
+    for (const [hero, animation] of this.activeAnimations) {
       const elapsed = elapsedTime - animation.startTime;
       const progress = Math.min(elapsed / edgeDuration, 1);
 
