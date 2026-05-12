@@ -8,6 +8,8 @@ export class InteractionManager {
   private readonly raycaster = new Raycaster();
   private readonly mouse = new Vector2();
   private pickables = new Map<Object3D, Pickable>();
+  private targetArray: Object3D[] = [];
+  private isTargetArrayDirty = true;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -18,6 +20,15 @@ export class InteractionManager {
 
   register(object: Object3D, handler: Pickable) {
     this.pickables.set(object, handler);
+    this.isTargetArrayDirty = true;
+  }
+
+  private getTargets(): Object3D[] {
+    if (this.isTargetArrayDirty) {
+      this.targetArray = Array.from(this.pickables.keys());
+      this.isTargetArrayDirty = false;
+    }
+    return this.targetArray;
   }
 
   private onPointerDown(e: PointerEvent) {
@@ -27,7 +38,7 @@ export class InteractionManager {
 
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    const targets = Array.from(this.pickables.keys());
+    const targets = this.getTargets();
     const intersects = this.raycaster.intersectObjects(targets, false);
 
     if (intersects.length > 0) {
