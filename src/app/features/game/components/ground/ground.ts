@@ -136,12 +136,12 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     try {
-    const delta = this.clock.getDelta();
-    
-    // Обновляем анимации перемещения
-    if (this.heroMoveAnimation) {
-      this.heroMoveAnimation.update(delta);
-    }
+      const delta = this.clock.getDelta();
+
+      // Обновляем анимации перемещения
+      if (this.heroMoveAnimation) {
+        this.heroMoveAnimation.update(delta);
+      }
 
       if (this.controls) {
         this.controls.update();
@@ -193,7 +193,10 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private tempHelpers() {
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    // Optimization: Initialize OrbitControls outside Angular zone to prevent zoom/pan from triggering change detection
+    this.ngZone.runOutsideAngular(() => {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    });
     // Blocking controls features
     // this.controls.enablePan = false;
     // this.controls.enableRotate = false;
@@ -206,32 +209,20 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     // this.controls.target.set(0, 0, -2);
 
     // Controls
-    const cellFolder = this.guiHelper.addFolder('Cells')
-    this.boardManager.cells.forEach(cell => {
-      this.guiHelper.addModelControlsByPreset(
-        'cell',
-        cell,
-        cellFolder
-      );
-    })
+    const cellFolder = this.guiHelper.addFolder('Cells');
+    this.boardManager.cells.forEach((cell) => {
+      this.guiHelper.addModelControlsByPreset('cell', cell, cellFolder);
+    });
 
-    const heroFolder = this.guiHelper.addFolder('Heroes')
-    this.heroModels.forEach(model => {
-      this.guiHelper.addModelControlsByPreset(
-        'hero',
-        model,
-        heroFolder,
-      )
-    })
+    const heroFolder = this.guiHelper.addFolder('Heroes');
+    this.heroModels.forEach((model) => {
+      this.guiHelper.addModelControlsByPreset('hero', model, heroFolder);
+    });
 
-    const decorationFolder = this.guiHelper.addFolder('Decorations')
-    this.boardManager.decorations.forEach(decoration => {
-      this.guiHelper.addModelControlsByPreset(
-        'hero',
-        decoration,
-        decorationFolder,
-      )
-    })
+    const decorationFolder = this.guiHelper.addFolder('Decorations');
+    this.boardManager.decorations.forEach((decoration) => {
+      this.guiHelper.addModelControlsByPreset('hero', decoration, decorationFolder);
+    });
   }
 
   private async initScene() {
@@ -287,25 +278,31 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initRaycaster() {
-    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    // Optimization: Initialize InteractionManager outside Angular zone to prevent pointerdown/mousemove from triggering change detection
+    this.ngZone.runOutsideAngular(() => {
+      this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    });
 
     const cellRegisters: Pickable = {
-      onPick: hit => {
+      onPick: (hit) => {
         if (!hit.object.userData || !('id' in hit.object.userData)) {
-          return
+          return;
         }
 
-        this.handleCellClick(hit.object.userData['id'])
-      }
-    }
+        this.handleCellClick(hit.object.userData['id']);
+      },
+    };
 
-    this.boardManager.cells.forEach(cell => {
+    this.boardManager.cells.forEach((cell) => {
       this.interactionManager.register(cell, cellRegisters);
-    })
+    });
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    // Optimization: Re-enter Angular zone to emit UI-affecting logic
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {
@@ -331,16 +328,15 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     const heroAssets = this.mapData().heroes;
 
     await Promise.all(
-      heroAssets.map(async heroAsset => {
+      heroAssets.map(async (heroAsset) => {
         const hero = this.findHeroByAsset(heroAsset);
         if (!hero) {
           return;
         }
 
-        const model = await ModelEntity.setup(
-          heroAsset,
-          { scale: heroAsset.scale || MAP_HERO_MODEL_SCALE },
-        );
+        const model = await ModelEntity.setup(heroAsset, {
+          scale: heroAsset.scale || MAP_HERO_MODEL_SCALE,
+        });
 
         model.userData = hero.heroData;
 
@@ -364,7 +360,8 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
 
   private findHeroByAsset(asset: TGetMapHero) {
     return this.boardManager.heroes.find(
-      hero => hero.heroData.key === asset.key && hero.getHeroPositionCell() === asset.attach.cellId,
+      (hero) =>
+        hero.heroData.key === asset.key && hero.getHeroPositionCell() === asset.attach.cellId,
     );
   }
 
@@ -378,10 +375,6 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private setModelPositionInCell(model: ModelEntity, offset: IAxisPositions) {
-    model.position.set(
-      offset.x,
-      offset.y ?? DEFAULT_HERO_MODEL_CELL_POSITION.y,
-      offset.z,
-    );
+    model.position.set(offset.x, offset.y ?? DEFAULT_HERO_MODEL_CELL_POSITION.y, offset.z);
   }
 }

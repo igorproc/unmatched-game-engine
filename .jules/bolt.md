@@ -1,0 +1,3 @@
+## 2026-05-13 - [Three.js Angular Zones Optimization]
+**Learning:** Found that Three.js animation loops (`requestAnimationFrame`) inside Angular components often run inside the Angular Zone, causing continuous, unnecessary change detection cycles that severely degrade performance. High-frequency interactions (like `OrbitControls` or `InteractionManager`) also trigger change detection.
+**Action:** Need to verify that Three.js render loops and interactions are explicitly initialized outside the Angular Zone using `ngZone.runOutsideAngular()`, and only re-enter `ngZone.run()` when UI-affecting state changes occur.
