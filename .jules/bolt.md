@@ -1,0 +1,3 @@
+## 2023-11-20 - [Angular + Three.js Change Detection Bottleneck]
+**Learning:** Initializing Three.js instances like `OrbitControls` and `InteractionManager` inside the Angular Zone can cause severe performance degradation due to unhandled pointer and high-frequency events constantly triggering global Change Detection cycles. Moving the creation and render loop of Three.js objects outside Angular completely avoids these events propagating to the Zone by default.
+**Action:** When integrating Three.js within an Angular component, always run setup scripts and animation loops within `ngZone.runOutsideAngular()`, and only re-enter `ngZone.run()` when explicit UI-affecting events occur (like custom click handlers emitting component outputs).
