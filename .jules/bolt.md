@@ -1,0 +1,3 @@
+## 2026-05-15 - [Prevent Change Detection overloads with Three.js]
+**Learning:** Instantiating objects with high-frequency DOM event listeners (like InteractionManager and OrbitControls) inside Three.js must be done in `ngZone.runOutsideAngular()`, and we must explicitly call `ngZone.run()` when emitting UI-affecting events. Otherwise, every pointer move or interaction on the 3D canvas triggers a full Angular Change Detection cycle, tanking framerate.
+**Action:** Always wrap native UI-blocking/heavy listener init in `runOutsideAngular`, and explicitly re-enter the zone via `ngZone.run()` for Output emissions.
