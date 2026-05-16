@@ -1,0 +1,3 @@
+## 2024-05-17 - [Array Initialization inside Event Handlers in Three.js/WebGL]
+**Learning:** Initializing array copies, e.g. using `Array.from()` inside pointer event handlers for interaction managers (like raycasting), creates unnecessary garbage collection overhead inside high-frequency execution context.
+**Action:** Always maintain a separate cached array locally for iterative structures when it is accessed in interactive/tick loops. Ensure targets for raycasting or frequent iteration are cached appropriately upon object registration, rather than computed lazily inside standard event hooks.
