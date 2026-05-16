@@ -8,6 +8,7 @@ export class InteractionManager {
   private readonly raycaster = new Raycaster();
   private readonly mouse = new Vector2();
   private pickables = new Map<Object3D, Pickable>();
+  private cachedTargets: Object3D[] = [];
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -17,6 +18,9 @@ export class InteractionManager {
   }
 
   register(object: Object3D, handler: Pickable) {
+    if (!this.pickables.has(object)) {
+      this.cachedTargets.push(object);
+    }
     this.pickables.set(object, handler);
   }
 
@@ -27,8 +31,8 @@ export class InteractionManager {
 
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    const targets = Array.from(this.pickables.keys());
-    const intersects = this.raycaster.intersectObjects(targets, false);
+    // Optimized: use cached targets instead of recreating array on every click
+    const intersects = this.raycaster.intersectObjects(this.cachedTargets, false);
 
     if (intersects.length > 0) {
       const hit = intersects[0];
