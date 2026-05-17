@@ -1,0 +1,3 @@
+## 2024-05-17 - Angular Zone.js and Three.js Event Listeners
+**Learning:** Instantiating Three.js components that attach high-frequency DOM event listeners (like OrbitControls and InteractionManager) inside the Angular Zone causes severe performance degradation, as every `pointermove` or `mousemove` event triggers global change detection.
+**Action:** Always instantiate these components inside `ngZone.runOutsideAngular(...)`. To ensure the application still functions correctly, explicitly re-enter the Angular Zone using `ngZone.run(...)` only when emitting UI-affecting business logic events (e.g., cell clicks).
