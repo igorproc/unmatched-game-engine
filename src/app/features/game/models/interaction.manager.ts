@@ -8,6 +8,8 @@ export class InteractionManager {
   private readonly raycaster = new Raycaster();
   private readonly mouse = new Vector2();
   private pickables = new Map<Object3D, Pickable>();
+  // ⚡ Bolt: Cache array of target objects to prevent per-click allocation via Array.from(this.pickables.keys())
+  private pickableObjects: Object3D[] | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -18,6 +20,8 @@ export class InteractionManager {
 
   register(object: Object3D, handler: Pickable) {
     this.pickables.set(object, handler);
+    // Invalidate the cache whenever the pickables map changes
+    this.pickableObjects = null;
   }
 
   private onPointerDown(e: PointerEvent) {
@@ -27,8 +31,13 @@ export class InteractionManager {
 
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    const targets = Array.from(this.pickables.keys());
-    const intersects = this.raycaster.intersectObjects(targets, false);
+    // ⚡ Bolt: Lazily recreate array only when the map changes to prevent per-click allocation
+    if (this.pickableObjects === null) {
+      this.pickableObjects = Array.from(this.pickables.keys());
+    }
+
+    // ⚡ Bolt: Use cached array instead of creating a new one on every event
+    const intersects = this.raycaster.intersectObjects(this.pickableObjects, false);
 
     if (intersects.length > 0) {
       const hit = intersects[0];
