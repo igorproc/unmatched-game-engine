@@ -1,0 +1,3 @@
+## 2026-05-20 - [Performance] Three.js Interaction Handlers & OrbitControls triggering Change Detection
+**Learning:** Initializing objects with high-frequency DOM event listeners (like `InteractionManager` with `pointerdown` and `OrbitControls` with `pointermove`/`wheel`) inside the main Angular zone causes severe performance degradation because every event triggers global change detection.
+**Action:** Always wrap the instantiation of these Three.js interaction handlers and controls inside `ngZone.runOutsideAngular()`. When emitting UI-affecting events from these external contexts back to Angular components, explicitly re-enter the zone via `ngZone.run()`.
