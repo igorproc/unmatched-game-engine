@@ -1,0 +1,3 @@
+## 2024-05-21 - Three.js Event Listeners Triggering Angular Change Detection
+**Learning:** Three.js components like `OrbitControls` and custom interaction managers attach high-frequency DOM event listeners (`pointerdown`, `pointermove`, `wheel`, etc.). When instantiated inside the Angular zone, every mouse movement over the 3D canvas triggers an unnecessary global change detection cycle, severely degrading performance.
+**Action:** Always instantiate `OrbitControls`, custom interaction managers, or any object adding canvas DOM event listeners inside `ngZone.runOutsideAngular()`. When these managers need to notify the application of significant, UI-affecting events (like clicking a cell to move a hero), explicitly re-enter the zone via `ngZone.run()`.
