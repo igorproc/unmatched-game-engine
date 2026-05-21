@@ -193,7 +193,12 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private tempHelpers() {
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    // ⚡ Bolt Optimization: Instantiate OrbitControls outside ngZone
+    // Impact: Prevents high-frequency pointer/wheel events from triggering
+    // unnecessary global Angular change detection cycles, significantly improving FPS.
+    this.ngZone.runOutsideAngular(() => {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    });
     // Blocking controls features
     // this.controls.enablePan = false;
     // this.controls.enableRotate = false;
@@ -287,7 +292,12 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initRaycaster() {
-    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    // ⚡ Bolt Optimization: Instantiate InteractionManager outside ngZone
+    // Impact: Prevents high-frequency raycaster events (pointermove) from
+    // triggering Angular change detection, reducing CPU overhead.
+    this.ngZone.runOutsideAngular(() => {
+      this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    });
 
     const cellRegisters: Pickable = {
       onPick: hit => {
@@ -305,7 +315,10 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    // Re-enter ngZone only for specific UI-affecting events.
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {
