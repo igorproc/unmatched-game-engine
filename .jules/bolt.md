@@ -1,0 +1,3 @@
+## 2026-05-22 - Optimize Angular Change Detection with Three.js
+**Learning:** Instantiating Three.js interaction objects (like `OrbitControls` and custom interaction managers that listen to high-frequency DOM events such as `pointermove` or `pointerdown`) inside the Angular Zone causes severe performance degradation, as every event triggers a global change detection cycle.
+**Action:** Always wrap the initialization of Three.js interaction managers/controls within `ngZone.runOutsideAngular()`. When translating Three.js interaction events into application logic that affects UI state, explicitly re-enter the Angular Zone using `ngZone.run()`.
