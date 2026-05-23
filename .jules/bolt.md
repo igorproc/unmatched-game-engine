@@ -1,0 +1,3 @@
+## 2026-05-23 - Three.js Initialization in Angular
+**Learning:** Initializing Three.js controls (like OrbitControls or InteractionManager) inside the Angular zone causes their high-frequency internal DOM event listeners (`pointermove`, `pointerdown`, `wheel`) to trigger continuous, unnecessary Angular change detection cycles, severely degrading performance.
+**Action:** Always instantiate high-frequency Three.js event listeners and interaction managers inside `ngZone.runOutsideAngular()`, and explicitly re-enter the Angular zone via `ngZone.run()` only when emitting events that actually affect the Angular UI state.

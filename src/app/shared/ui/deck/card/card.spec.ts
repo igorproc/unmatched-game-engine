@@ -14,6 +14,8 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+    component.card = { id: 1, title: 'Test Card', type: 'ATTACK', value: 2, boost: 1, text: 'test text' };
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
