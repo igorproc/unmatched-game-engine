@@ -14,6 +14,8 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+    component.card = { id: 1, title: 'Test Card', description: 'Test', manaCost: 1, type: 'spell' } as any;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 

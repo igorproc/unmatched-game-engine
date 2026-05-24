@@ -14,6 +14,8 @@ describe('Ground', () => {
 
     fixture = TestBed.createComponent(GameGround);
     component = fixture.componentInstance;
+    Object.defineProperty(component, 'mapData', { value: (() => ({ textures: [], heroes: [], cells: [], decorations: [] })) });
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
