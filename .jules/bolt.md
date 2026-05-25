@@ -1,0 +1,3 @@
+## 2026-05-25 - Angular Zone + Three.js Performance Bottleneck
+**Learning:** Instantiating Three.js high-frequency interactors (like `OrbitControls` and `InteractionManager`) inside the Angular zone causes massive performance degradation. They attach `pointermove`, `wheel`, and other DOM events, which trigger global Angular Change Detection on every single mouse movement or scroll, destroying frame rates.
+**Action:** Always wrap the initial creation and setup of Three.js scenes/controls in `ngZone.runOutsideAngular()`, and only re-enter the zone via `ngZone.run()` for specific, UI-affecting business logic events (like click emissions).
