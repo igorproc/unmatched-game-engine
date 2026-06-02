@@ -7,6 +7,7 @@ export class BFSAlgoSearchPath {
   private pathCaches: Map<string, number[]> = new Map();
   private readonly graph: Map<number, IGraphData> = new Map();
   private forbiddenIds: Set<number> = new Set();
+  private forbiddenIdsString: string = '';
 
   constructor(graphData: IGraphData[]) {
     graphData.map(data => {
@@ -61,22 +62,28 @@ export class BFSAlgoSearchPath {
   }
 
   private getCacheKey(startId: number, goalId: number) {
-    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+    // ⚡ Bolt Performance Improvement: Use a cached string representing forbiddenIds
+    // to avoid Array.from(this.forbiddenIds) allocation on every path lookup
+    return `${startId}--${goalId}_${this.forbiddenIdsString}`;
   }
 
   public getPath(startId: number, goalId: number) {
-    // const cacheKey = this.getCacheKey(startId, goalId);
-    //
-    // if (this.pathCaches.has(cacheKey)) {
-    //   return this.pathCaches.get(cacheKey);
-    // }
+    const cacheKey = this.getCacheKey(startId, goalId);
+
+    // ⚡ Bolt Performance Improvement: Cache path lookup to avoid repeating expensive BFS runs
+    if (this.pathCaches.has(cacheKey)) {
+      return this.pathCaches.get(cacheKey)!;
+    }
 
     const path = this.findPath(startId, goalId);
-    // this.pathCaches.set(cacheKey, path);
+    this.pathCaches.set(cacheKey, path);
     return path;
   }
 
   public setForbiddenIds(ids: number[]) {
     this.forbiddenIds = new Set(ids);
+    // ⚡ Bolt Performance Improvement: Cache the string array join here since this
+    // is called much less frequently than getPath(), saving string join allocs
+    this.forbiddenIdsString = ids.join('_');
   }
 }
