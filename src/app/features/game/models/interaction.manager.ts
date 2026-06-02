@@ -8,6 +8,8 @@ export class InteractionManager {
   private readonly raycaster = new Raycaster();
   private readonly mouse = new Vector2();
   private pickables = new Map<Object3D, Pickable>();
+  private pickableObjectsCache: Object3D[] = [];
+  private isCacheDirty = true;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -18,6 +20,8 @@ export class InteractionManager {
 
   register(object: Object3D, handler: Pickable) {
     this.pickables.set(object, handler);
+    // ⚡ Bolt Performance Improvement: Mark cache as dirty when elements are added
+    this.isCacheDirty = true;
   }
 
   private onPointerDown(e: PointerEvent) {
@@ -27,8 +31,15 @@ export class InteractionManager {
 
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
-    const targets = Array.from(this.pickables.keys());
-    const intersects = this.raycaster.intersectObjects(targets, false);
+    // ⚡ Bolt Performance Improvement: Cache the result of Array.from(this.pickables.keys())
+    // because doing an array allocation during pointer down limits rendering performance.
+    // Re-allocate only when pickable objects change.
+    if (this.isCacheDirty) {
+      this.pickableObjectsCache = Array.from(this.pickables.keys());
+      this.isCacheDirty = false;
+    }
+
+    const intersects = this.raycaster.intersectObjects(this.pickableObjectsCache, false);
 
     if (intersects.length > 0) {
       const hit = intersects[0];

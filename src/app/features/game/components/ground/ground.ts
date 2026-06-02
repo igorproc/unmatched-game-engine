@@ -295,7 +295,7 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
           return
         }
 
-        this.handleCellClick(hit.object.userData['id'])
+        this.ngZone.run(() => this.handleCellClick(hit.object.userData['id']))
       }
     }
 
