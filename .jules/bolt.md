@@ -1,0 +1,3 @@
+## 2026-06-03 - [Cache Invalidation vs Key Bloat]
+**Learning:** In highly dynamic graphs (like a game board where units move and block paths), putting the entire state (like array of forbidden cell IDs) into the cache key requires expensive serialization (`Array.from(set).join('_')`) on every single query, killing performance.
+**Action:** Instead of complex cache keys that represent the entire state, use extremely simple cache keys (`startId-goalId`) and manage the global state separately by clearing the entire cache (`this.pathCaches.clear()`) whenever the underlying graph constraints (forbidden cells) change.
