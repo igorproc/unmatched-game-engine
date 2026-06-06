@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Index } from './index';
+import { Game as Index } from './index';
 
 describe('Index', () => {
   let component: Index;
