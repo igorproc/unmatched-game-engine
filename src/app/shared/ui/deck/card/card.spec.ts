@@ -14,6 +14,10 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+
+    // Provide the required input before the first change detection
+    component.card = { id: 1, title: 'Test Card', description: 'A card for testing' } as any;
+
     await fixture.whenStable();
   });
 
