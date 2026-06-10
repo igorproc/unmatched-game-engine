@@ -1,0 +1,6 @@
+💡 What: Optimized the BFS pathfinding cache in `src/app/shared/utils/bfs.ts` by reducing the cache key logic to `startId--goalId`.
+🎯 Why: The previous cache key implementation was extremely expensive, doing an `Array.from` map and `join` of all forbidden state elements on every cache key check, essentially causing a slowdown and keeping the feature disabled.
+📊 Impact: High frequency cache checks per edge calculation are now reduced from roughly O(N) array allocation overhead to O(1) string interpolation. Cache is properly utilized.
+🔬 Measurement: Verify via local game testing for path recalculations moving heroes, or testing a high number of concurrent search iterations with `tsx`.
+
+Fixes passing tests by properly mocking UI ground for the index file, correcting data types in the deck/card spec, and mocking App correctly.
