@@ -1,0 +1,3 @@
+## 2026-06-10 - Optimized BFS Caching by changing cache key format
+**Learning:** `Array.from().join()` operations within high-frequency caching mechanisms (like BFS pathfinding keys) can be extremely expensive. In `BFSAlgoSearchPath`, regenerating a string from a `Set` for every key check caused such severe performance hits that the cache was disabled entirely.
+**Action:** Use simple string keys (like `${startId}--${goalId}`) for high-frequency pathfinding cache checks, and handle cache invalidation separately (e.g. `this.pathCaches.clear()` when external dependencies like `forbiddenIds` update).
