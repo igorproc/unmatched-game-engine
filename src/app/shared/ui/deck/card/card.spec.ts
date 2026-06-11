@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { Card } from './card';
 
 describe('Card', () => {
@@ -14,6 +13,8 @@ describe('Card', () => {
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+    component.card = { title: 'Test Card', description: 'Test Description', amount: 1 } as any;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
