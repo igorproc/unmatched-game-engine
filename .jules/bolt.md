@@ -1,0 +1,3 @@
+## 2026-06-11 - Cache Keys Invalidation Strategy
+**Learning:** Generating complex cache keys on-the-fly (like converting Sets/Maps to Arrays and joining them as strings on every query) introduces significant overhead that can negate the performance benefits of the cache entirely, particularly for high-frequency algorithms like BFS pathfinding.
+**Action:** Use simple, primitive values for cache keys. Manage global state dependencies by explicitly clearing the cache container when the underlying state updates, rather than injecting the entire state footprint into the key of every individual cached item.
