@@ -9,7 +9,7 @@ export class BFSAlgoSearchPath {
   private forbiddenIds: Set<number> = new Set();
 
   constructor(graphData: IGraphData[]) {
-    graphData.map(data => {
+    graphData.map((data) => {
       this.graph.set(data.id, data);
     });
   }
@@ -61,22 +61,25 @@ export class BFSAlgoSearchPath {
   }
 
   private getCacheKey(startId: number, goalId: number) {
-    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+    // Optimized cache key generation. It is expensive to array-ify and join a set for every check.
+    // Instead, we clear the cache when forbiddenIds change.
+    return `${startId}--${goalId}`;
   }
 
   public getPath(startId: number, goalId: number) {
-    // const cacheKey = this.getCacheKey(startId, goalId);
-    //
-    // if (this.pathCaches.has(cacheKey)) {
-    //   return this.pathCaches.get(cacheKey);
-    // }
+    const cacheKey = this.getCacheKey(startId, goalId);
+
+    if (this.pathCaches.has(cacheKey)) {
+      return this.pathCaches.get(cacheKey);
+    }
 
     const path = this.findPath(startId, goalId);
-    // this.pathCaches.set(cacheKey, path);
+    this.pathCaches.set(cacheKey, path);
     return path;
   }
 
   public setForbiddenIds(ids: number[]) {
     this.forbiddenIds = new Set(ids);
+    this.pathCaches.clear(); // Clear cache when global state changes to avoid embedding state in cache keys
   }
 }
