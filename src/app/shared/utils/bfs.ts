@@ -9,7 +9,7 @@ export class BFSAlgoSearchPath {
   private forbiddenIds: Set<number> = new Set();
 
   constructor(graphData: IGraphData[]) {
-    graphData.map(data => {
+    graphData.map((data) => {
       this.graph.set(data.id, data);
     });
   }
@@ -60,23 +60,28 @@ export class BFSAlgoSearchPath {
     return [];
   }
 
+  // ⚡ Bolt Optimization: Using simple string concatenation for cache keys
+  // Avoids creating and joining an array on every lookup
   private getCacheKey(startId: number, goalId: number) {
-    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+    return `${startId}--${goalId}`;
   }
 
   public getPath(startId: number, goalId: number) {
-    // const cacheKey = this.getCacheKey(startId, goalId);
-    //
-    // if (this.pathCaches.has(cacheKey)) {
-    //   return this.pathCaches.get(cacheKey);
-    // }
+    const cacheKey = this.getCacheKey(startId, goalId);
+
+    if (this.pathCaches.has(cacheKey)) {
+      return this.pathCaches.get(cacheKey)!;
+    }
 
     const path = this.findPath(startId, goalId);
-    // this.pathCaches.set(cacheKey, path);
+    this.pathCaches.set(cacheKey, path);
     return path;
   }
 
   public setForbiddenIds(ids: number[]) {
+    // ⚡ Bolt Optimization: Clear the entire cache when global state changes
+    // instead of encoding the state in the cache key itself
     this.forbiddenIds = new Set(ids);
+    this.pathCaches.clear();
   }
 }
