@@ -9,7 +9,7 @@ export class BFSAlgoSearchPath {
   private forbiddenIds: Set<number> = new Set();
 
   constructor(graphData: IGraphData[]) {
-    graphData.map(data => {
+    graphData.map((data) => {
       this.graph.set(data.id, data);
     });
   }
@@ -61,22 +61,32 @@ export class BFSAlgoSearchPath {
   }
 
   private getCacheKey(startId: number, goalId: number) {
-    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+    return `${startId}--${goalId}`;
   }
 
   public getPath(startId: number, goalId: number) {
-    // const cacheKey = this.getCacheKey(startId, goalId);
-    //
-    // if (this.pathCaches.has(cacheKey)) {
-    //   return this.pathCaches.get(cacheKey);
-    // }
+    const cacheKey = this.getCacheKey(startId, goalId);
+
+    if (this.pathCaches.has(cacheKey)) {
+      return this.pathCaches.get(cacheKey)!;
+    }
 
     const path = this.findPath(startId, goalId);
-    // this.pathCaches.set(cacheKey, path);
+    this.pathCaches.set(cacheKey, path);
     return path;
   }
 
   public setForbiddenIds(ids: number[]) {
+    // Check if the IDs have actually changed to avoid unnecessary cache clearing
+    const currentArray = Array.from(this.forbiddenIds);
+    if (
+      ids.length === currentArray.length &&
+      ids.every((val, index) => val === currentArray[index])
+    ) {
+      return;
+    }
+
     this.forbiddenIds = new Set(ids);
+    this.pathCaches.clear(); // Clear cache when map obstacles change
   }
 }

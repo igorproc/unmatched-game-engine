@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Index } from './index';
+import { Game as Index } from './index';
 
 describe('Index', () => {
   let component: Index;
@@ -8,9 +8,8 @@ describe('Index', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Index]
-    })
-    .compileComponents();
+      imports: [Index],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Index);
     component = fixture.componentInstance;
