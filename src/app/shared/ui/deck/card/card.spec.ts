@@ -8,12 +8,21 @@ describe('Card', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Card]
-    })
-    .compileComponents();
+      imports: [Card],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
+    component.card = {
+      id: 1,
+      title: 'Test Card',
+      description: 'Test desc',
+      type: 'attack',
+      value: 1,
+      boost: 1,
+      character: 'medusa',
+    } as any;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
