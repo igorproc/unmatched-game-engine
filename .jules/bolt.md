@@ -1,0 +1,3 @@
+## 2024-06-18 - [Angular] Initialize Three.js high-frequency event listeners outside Angular Zone
+**Learning:** Instantiating Three.js components with high-frequency DOM event listeners (like OrbitControls or Raycaster interaction managers) inside the Angular zone triggers excessive and unnecessary global change detection cycles, significantly degrading performance during 3D scene interactions.
+**Action:** Always wrap the initialization of Three.js scenes, controls, and interaction managers inside `await this.ngZone.runOutsideAngular(async () => { ... })`. Explicitly re-enter the Angular zone via `this.ngZone.run(() => { ... })` only when emitting business logic events (like clicks) that affect the UI.
