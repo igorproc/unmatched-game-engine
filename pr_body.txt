@@ -1,0 +1,7 @@
+💡 **What**: Moved the initialization of Three.js components (`init3DGround`) outside the Angular zone using `ngZone.runOutsideAngular` and wrapped the `cellClick.emit` call back inside the Angular zone. Also fixed out-of-date component tests that were failing.
+
+🎯 **Why**: When high-frequency DOM event listeners (such as `OrbitControls` or Raycaster interaction events) from Three.js are instantiated inside the Angular zone, every pointer movement or control update triggers a global Angular change detection cycle. This leads to severe frame drops and jank during 3D interactions.
+
+📊 **Impact**: Massively reduces unnecessary Angular change detection cycles. Frame rates during canvas interaction (panning, clicking) will be significantly smoother and use vastly fewer CPU resources.
+
+🔬 **Measurement**: Verify by recording a performance profile in Chrome DevTools while interacting with the 3D scene. The number of `tick` and change detection events in the Angular zone will be drastically reduced compared to the unoptimized version.
