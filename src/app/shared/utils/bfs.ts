@@ -61,22 +61,23 @@ export class BFSAlgoSearchPath {
   }
 
   private getCacheKey(startId: number, goalId: number) {
-    return `${startId}--${goalId}_${Array.from(this.forbiddenIds).join('_')}`;
+    return `${startId}--${goalId}`;
   }
 
   public getPath(startId: number, goalId: number) {
-    // const cacheKey = this.getCacheKey(startId, goalId);
-    //
-    // if (this.pathCaches.has(cacheKey)) {
-    //   return this.pathCaches.get(cacheKey);
-    // }
+    const cacheKey = this.getCacheKey(startId, goalId);
+
+    if (this.pathCaches.has(cacheKey)) {
+      return this.pathCaches.get(cacheKey);
+    }
 
     const path = this.findPath(startId, goalId);
-    // this.pathCaches.set(cacheKey, path);
+    this.pathCaches.set(cacheKey, path);
     return path;
   }
 
   public setForbiddenIds(ids: number[]) {
     this.forbiddenIds = new Set(ids);
+    this.pathCaches.clear();
   }
 }
