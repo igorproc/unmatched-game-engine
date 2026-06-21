@@ -1,0 +1,3 @@
+## 2026-06-21 - Cache Key Generation Optimization
+**Learning:** When implementing caching mechanisms, generating cache keys by converting large Sets/Maps to Arrays and joining them creates a significant, repeating O(N) overhead that negates the cache's benefits, especially in high-frequency pathfinding or rendering loops.
+**Action:** Use simple string concatenation of primitive IDs for cache keys (e.g., \`${startId}--\${goalId}\`). Manage global state changes by explicitly clearing the cache (e.g., \`this.cache.clear()\`) when the underlying state updates, rather than injecting the entire state into the per-item key.
