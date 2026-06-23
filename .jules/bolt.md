@@ -1,0 +1,3 @@
+## 2024-06-23 - Three.js Event Listeners and Angular Change Detection Spam
+**Learning:** High-frequency DOM event listeners used by Three.js tools (like `OrbitControls` and `InteractionManager` reacting to pointer events) can trigger Angular's global Change Detection excessively if instantiated within the Angular Zone, leading to significant performance degradation and lag.
+**Action:** Always instantiate Three.js interaction managers and animation loops inside `ngZone.runOutsideAngular()`, and only re-enter the Angular Zone using `ngZone.run()` for specific, UI-affecting events (e.g., actual clicks). When placing `await`ed initialization logic inside `runOutsideAngular`, remember to explicitly `await ngZone.runOutsideAngular(async () => { ... })`.
