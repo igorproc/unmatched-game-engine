@@ -1,0 +1,1 @@
+## 2026-06-25 - BFS Caching Fix\n**Learning:** The BFS cache key generation was expensive in tight loops as it used Array.from and .join() on the forbiddenIds set. This is not efficient for an interaction-heavy game.\n**Action:** Use a more optimized cache key or clear the cache when forbiddenIds changes instead of embedding it into the key.
