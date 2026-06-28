@@ -8,9 +8,8 @@ describe('Ground', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameGround]
-    })
-    .compileComponents();
+      imports: [GameGround],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GameGround);
     component = fixture.componentInstance;

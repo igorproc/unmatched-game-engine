@@ -1,15 +1,15 @@
-import { Scene, AmbientLight, DirectionalLight } from 'three'
+import { Scene, AmbientLight, DirectionalLight } from 'three';
 
 interface IDefaultMapLight {
-  ambient: AmbientLight
-  directional: DirectionalLight
-  additionalDirectional: DirectionalLight
-  topDirectional: DirectionalLight
-  sideDirectional: DirectionalLight
+  ambient: AmbientLight;
+  directional: DirectionalLight;
+  additionalDirectional: DirectionalLight;
+  topDirectional: DirectionalLight;
+  sideDirectional: DirectionalLight;
 }
 
 export class LightningManager {
-  public defaultLightMap: Partial<IDefaultMapLight> = {}
+  public defaultLightMap: Partial<IDefaultMapLight> = {};
 
   constructor(private readonly scene: Scene) {
     this.createBoardLight();

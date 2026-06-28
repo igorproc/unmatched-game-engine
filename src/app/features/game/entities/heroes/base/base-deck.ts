@@ -1,5 +1,5 @@
 import { MockDeck } from '@feature/game/entities/heroes/mock.deck';
-import type {IAbilityCard, IDeckDefinition} from '@feature/game/shared/types';
+import type { IAbilityCard, IDeckDefinition } from '@feature/game/shared/types';
 
 export abstract class BaseDeck {
   private readonly deckManager: MockDeck;

@@ -8,11 +8,10 @@ export class MockDeck {
   private deck: IAbilityCard[];
 
   constructor(data: IDeckDefinition[]) {
-    this.deck = data
-      .reduce(
-        (acc: IAbilityCard[], data) => acc = [...acc, ...createCards(data.card, data.count)],
-        [],
-      );
+    this.deck = data.reduce(
+      (acc: IAbilityCard[], data) => (acc = [...acc, ...createCards(data.card, data.count)]),
+      [],
+    );
 
     this.shuffle();
   }

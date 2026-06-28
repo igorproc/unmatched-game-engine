@@ -4,63 +4,60 @@ import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 interface ILoadModelOptions {
-  key: string
-  path: string
+  key: string;
+  path: string;
 }
 
 export class ModelLoader {
-  private readonly loader = new GLTFLoader()
+  private readonly loader = new GLTFLoader();
 
-  private modelsProperties: ILoadModelOptions[]
-  private modelsMap: Record<string, GLTF> = {}
+  private modelsProperties: ILoadModelOptions[];
+  private modelsMap: Record<string, GLTF> = {};
 
   constructor(payload: ILoadModelOptions[]) {
-    this.modelsProperties = payload
+    this.modelsProperties = payload;
 
-    this.loader.setMeshoptDecoder(MeshoptDecoder)
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
   }
 
   private async loadAsset(payload: ILoadModelOptions) {
     if (this.modelsMap[payload.key]) {
-      return
+      return;
     }
 
     try {
-      const model = await this.loader.loadAsync(payload.path)
+      const model = await this.loader.loadAsync(payload.path);
       if (!model.scene) {
-        return
+        return;
       }
 
-
-      this.modelsMap[payload.key] = model
+      this.modelsMap[payload.key] = model;
     } catch (error) {
-      console.error(`[ModelLoader] loadAsset error: ${payload.path}]`)
-      console.error(error)
+      console.error(`[ModelLoader] loadAsset error: ${payload.path}]`);
+      console.error(error);
     }
   }
 
   public static async initLoad(payload: ILoadModelOptions[]) {
-    const instance = new ModelLoader(payload)
-    await instance.loadModelsList()
+    const instance = new ModelLoader(payload);
+    await instance.loadModelsList();
 
-    return instance
+    return instance;
   }
 
   public async loadModelsList() {
-    await Promise.all(
-      this.modelsProperties.map(payload => this.loadAsset(payload))
-    )
+    await Promise.all(this.modelsProperties.map((payload) => this.loadAsset(payload)));
   }
 
   public async getModel(payload: ILoadModelOptions) {
-    const model = this.modelsMap[payload.key]
+    const model = this.modelsMap[payload.key];
     if (!model) {
-      await this.loadAsset(payload)
+      await this.loadAsset(payload);
 
-      return this.modelsMap[payload.key]
+      return this.modelsMap[payload.key];
     }
 
-    return model
+    return model;
   }
 }
 
@@ -69,9 +66,7 @@ export class SyncModelLoader {
 
   private modelsMap: Record<string, GLTF> = {};
 
-  constructor(
-    private readonly modelsProperties: ILoadModelOptions[],
-  ) {
+  constructor(private readonly modelsProperties: ILoadModelOptions[]) {
     this.loader.setMeshoptDecoder(MeshoptDecoder);
 
     this.setup();
@@ -82,16 +77,13 @@ export class SyncModelLoader {
       return;
     }
 
-    this.loader.load(
-      payload.path,
-      (data) => {
-        if (!data.scene) {
-          return;
-        }
-
-        this.modelsMap[payload.key] = data;
+    this.loader.load(payload.path, (data) => {
+      if (!data.scene) {
+        return;
       }
-    )
+
+      this.modelsMap[payload.key] = data;
+    });
   }
 
   private setup() {
@@ -113,13 +105,11 @@ export class SyncModelLoader {
 interface ILoadTextureOptions extends ILoadModelOptions {}
 
 export class TextureLoader {
-  private readonly loader = new THREE.TextureLoader()
+  private readonly loader = new THREE.TextureLoader();
 
-  private textureMap: Record<string, THREE.Texture<HTMLImageElement>> = {}
+  private textureMap: Record<string, THREE.Texture<HTMLImageElement>> = {};
 
-  constructor(
-    private readonly textureProperties: ILoadTextureOptions[]
-  ) {}
+  constructor(private readonly textureProperties: ILoadTextureOptions[]) {}
 
   private async loadTexture(payload: ILoadTextureOptions) {
     try {
@@ -136,43 +126,37 @@ export class TextureLoader {
   }
 
   private async loadAllTextures() {
-    await Promise.all(
-      this.textureProperties.map(props => this.loadTexture(props))
-    );
+    await Promise.all(this.textureProperties.map((props) => this.loadTexture(props)));
   }
 
-  public static async initLoad(
-    payload: ILoadTextureOptions[]
-  ) {
+  public static async initLoad(payload: ILoadTextureOptions[]) {
     const instance = new TextureLoader(payload);
     await instance.loadAllTextures();
 
     return instance;
   }
 
-  public async getTexture(
-    payload: ILoadTextureOptions
-  ) {
+  public async getTexture(payload: ILoadTextureOptions) {
     if (this.textureMap[payload.key]) {
       return this.textureMap[payload.key];
     }
 
-    await this.loadTexture(payload)
+    await this.loadTexture(payload);
     return this.textureMap[payload.key];
   }
 }
 
 interface IGuiHelperOptions {
-  title?: string
+  title?: string;
 }
 
-type TPresetKeysUnion = 'vector_position' | 'vector_rotation' | 'vector_scale' | 'color'
+type TPresetKeysUnion = 'vector_position' | 'vector_rotation' | 'vector_scale' | 'color';
 
 export class GuiHelper extends GUI {
   private readonly presets: Record<string, TPresetKeysUnion[]> = {
     cell: ['vector_position', 'vector_rotation', 'vector_scale', 'color'],
     hero: ['vector_position', 'vector_rotation', 'vector_scale'],
-  }
+  };
 
   constructor(config: IGuiHelperOptions) {
     super(config);
@@ -196,18 +180,14 @@ export class GuiHelper extends GUI {
       if (max) {
         option.max(max);
       }
-    }
+    };
 
     cb('x');
     cb('y');
     cb('z');
   }
 
-  private createColorControls(
-    parent: GUI,
-    target: THREE.Mesh,
-    label: string = 'color',
-  ) {
+  private createColorControls(parent: GUI, target: THREE.Mesh, label: string = 'color') {
     if (!target.material || !('color' in target.material)) {
       return;
     }
@@ -232,8 +212,9 @@ export class GuiHelper extends GUI {
       return;
     }
 
-    const folder = (parent ? parent : this)
-      .addFolder(title || `${key}-${Object.values(target.userData).join('-')}`);
+    const folder = (parent ? parent : this).addFolder(
+      title || `${key}-${Object.values(target.userData).join('-')}`,
+    );
 
     this.createVectorControls(folder, target.position, 'position');
     this.createVectorControls(folder, target.scale, 'scale');

@@ -12,8 +12,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'ATTACK',
       value: 5,
       boost: 3,
-      text: 'Если вы победили в бою, нанесите 8 урона...'
-    }
+      text: 'Если вы победили в бою, нанесите 8 урона...',
+    },
   },
   {
     count: 3,
@@ -23,8 +23,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'ATTACK',
       value: 4,
       boost: 3,
-      text: 'ВО ВРЕМЯ БОЯ: Значение становится 6, если вы рядом.'
-    }
+      text: 'ВО ВРЕМЯ БОЯ: Значение становится 6, если вы рядом.',
+    },
   },
   {
     count: 3,
@@ -34,8 +34,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'SCHEME',
       value: 0,
       boost: 2,
-      text: 'Верните 2 поверженных Гарпий.'
-    }
+      text: 'Верните 2 поверженных Гарпий.',
+    },
   },
   {
     count: 3,
@@ -45,8 +45,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'ATTACK',
       value: 3,
       boost: 2,
-      text: 'ПОСЛЕ БОЯ: Нанесите 1 или 2 урона.'
-    }
+      text: 'ПОСЛЕ БОЯ: Нанесите 1 или 2 урона.',
+    },
   },
 
   // Уникальные Гарпий
@@ -58,8 +58,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'ATTACK',
       value: 4,
       boost: 3,
-      text: 'ПОСЛЕ БОЯ: Переместите Гарпий на 3 клетки.'
-    }
+      text: 'ПОСЛЕ БОЯ: Переместите Гарпий на 3 клетки.',
+    },
   },
 
   // Общие (Универсальные)
@@ -71,8 +71,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'VERSATILE',
       value: 2,
       boost: 2,
-      text: 'НЕМЕДЛЕННО: Отмените все эффекты противника.'
-    }
+      text: 'НЕМЕДЛЕННО: Отмените все эффекты противника.',
+    },
   },
   {
     count: 3,
@@ -82,8 +82,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'VERSATILE',
       value: 1,
       boost: 2,
-      text: 'ПОСЛЕ БОЯ: Возьмите 1 карту. Если победили — 2.'
-    }
+      text: 'ПОСЛЕ БОЯ: Возьмите 1 карту. Если победили — 2.',
+    },
   },
   {
     count: 2,
@@ -93,8 +93,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'VERSATILE',
       value: 3,
       boost: 2,
-      text: 'ПОСЛЕ БОЯ: Переместитесь на 4 клетки.'
-    }
+      text: 'ПОСЛЕ БОЯ: Переместитесь на 4 клетки.',
+    },
   },
   {
     count: 2,
@@ -104,8 +104,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'VERSATILE',
       value: 4,
       boost: 1,
-      text: 'ПОСЛЕ БОЯ: Если победили, переместите бойца на 2 клетки.'
-    }
+      text: 'ПОСЛЕ БОЯ: Если победили, переместите бойца на 2 клетки.',
+    },
   },
 
   // Оборона и Схемы
@@ -117,8 +117,8 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'SCHEME',
       value: 0,
       boost: 1,
-      text: 'Противник сбрасывает карту. Возьмите карту.'
-    }
+      text: 'Противник сбрасывает карту. Возьмите карту.',
+    },
   },
   {
     count: 2,
@@ -128,15 +128,13 @@ export const MEDUSA_DECK_DEFINITION: IDeckDefinition[] = [
       type: 'DEFENSE',
       value: 4,
       boost: 2,
-      text: 'ПОСЛЕ БОЯ: Переместите Медузу на 3 клетки.'
-    }
+      text: 'ПОСЛЕ БОЯ: Переместите Медузу на 3 клетки.',
+    },
   },
 ];
 
 export class MedusaDeck extends BaseDeck {
-
   constructor() {
     super(MEDUSA_DECK_DEFINITION);
   }
 }
-

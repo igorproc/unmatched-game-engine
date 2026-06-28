@@ -103,7 +103,7 @@ export class ConnectionsEntity extends Group {
     this.baseThicknessY = thicknessY;
     this.baseThicknessZ = thicknessZ;
 
-    this.highlightY = highlightY ?? (y + 0.01);
+    this.highlightY = highlightY ?? y + 0.01;
     this.highlightThicknessY = highlightThicknessY;
     this.highlightThicknessZ = highlightThicknessZ;
 
@@ -148,7 +148,11 @@ export class ConnectionsEntity extends Group {
     this.update(y, thicknessY, thicknessZ);
   }
 
-  public update(y = this.baseY, thicknessY = this.baseThicknessY, thicknessZ = this.baseThicknessZ) {
+  public update(
+    y = this.baseY,
+    thicknessY = this.baseThicknessY,
+    thicknessZ = this.baseThicknessZ,
+  ) {
     this.baseY = y;
     this.baseThicknessY = thicknessY;
     this.baseThicknessZ = thicknessZ;
@@ -288,8 +292,10 @@ export class ConnectionsEntity extends Group {
       return;
     }
 
-    this._a.copy(ca.position); this._a.y = y;
-    this._b.copy(cb.position); this._b.y = y;
+    this._a.copy(ca.position);
+    this._a.y = y;
+    this._b.copy(cb.position);
+    this._b.y = y;
 
     this._dir.subVectors(this._b, this._a);
     const dist = this._dir.length();

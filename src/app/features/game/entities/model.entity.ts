@@ -7,7 +7,7 @@ import { ModelLoader } from '@shared/utils/model';
 import { IAxisPositions, IGetMapAsset } from '@core/shared/types';
 
 interface IGameModelEntityConfig {
-  scale?: Partial<IAxisPositions>,
+  scale?: Partial<IAxisPositions>;
 }
 
 export class ModelEntity extends Mesh {

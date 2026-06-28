@@ -8,13 +8,21 @@ describe('Card', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Card]
-    })
-    .compileComponents();
+      imports: [Card],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Card);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+
+    // Using Angular 17+ input signal API for testing
+    fixture.componentRef.setInput('card', {
+      title: 'Test',
+      description: 'Test',
+      value: 1,
+      action: {},
+    });
+
+    fixture.detectChanges();
   });
 
   it('should create', () => {

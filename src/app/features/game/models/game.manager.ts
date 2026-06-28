@@ -6,19 +6,19 @@ import type { BaseHero } from '@feature/game/entities/heroes/base/base-hero';
 type DiceRoll = { d1: number; d2: number; sum: number };
 
 type PlayerState = {
-  id: string
-  hero: BaseHero
-  nickname: string
-  orderRoll?: DiceRoll
+  id: string;
+  hero: BaseHero;
+  nickname: string;
+  orderRoll?: DiceRoll;
 };
 
 type TurnListener = (player: PlayerState) => void;
 
 type MoveOutcome = {
-  ok: boolean
-  steps: number
-  path: number[]
-  hero: BaseHero
+  ok: boolean;
+  steps: number;
+  path: number[];
+  hero: BaseHero;
 };
 
 export class GameManager {
@@ -38,8 +38,8 @@ export class GameManager {
   ) {}
 
   public init() {
-    this.players = this.playersData.players.map(player => {
-      const hero = this.board.heroes.find(hero => hero.heroData.key === player.hero.key)!;
+    this.players = this.playersData.players.map((player) => {
+      const hero = this.board.heroes.find((hero) => hero.heroData.key === player.hero.key)!;
 
       return { id: player.id, nickname: player.nickname, hero: hero };
     });
@@ -176,7 +176,10 @@ export class GameManager {
     console.log(
       'Очередность:',
       this.players
-        .map((p, i) => `${i + 1}) ${p.nickname} ${p.hero.heroData.key} (${p.orderRoll!.d1}+${p.orderRoll!.d2}=${p.orderRoll!.sum})`)
+        .map(
+          (p, i) =>
+            `${i + 1}) ${p.nickname} ${p.hero.heroData.key} (${p.orderRoll!.d1}+${p.orderRoll!.d2}=${p.orderRoll!.sum})`,
+        )
         .join(' | '),
     );
 
@@ -205,5 +208,4 @@ export class GameManager {
     const d2 = this.rollDice(6);
     return { d1, d2, sum: d1 + d2 };
   }
-
 }
