@@ -1,5 +1,8 @@
-import { BaseFighter, IBaseFigtherEntityProperties } from '@feature/game/entities/heroes/base/base-fighter';
-import {BaseDeck} from '@feature/game/entities/heroes/base/base-deck';
+import {
+  BaseFighter,
+  IBaseFigtherEntityProperties,
+} from '@feature/game/entities/heroes/base/base-fighter';
+import { BaseDeck } from '@feature/game/entities/heroes/base/base-deck';
 
 import type { TGetMapHero } from '@core/shared/types';
 

@@ -9,7 +9,7 @@ import { EHeroKeys } from '@feature/game/shared/types';
 export class HeroFactory {
   private readonly HERO_MAP = {
     [EHeroKeys.MEDUSA]: MedusaHero,
-  }
+  };
 
   public static async createHero(payload: TGetMapHero, key?: EHeroKeys): Promise<BaseHero> {
     const instance = new HeroFactory();

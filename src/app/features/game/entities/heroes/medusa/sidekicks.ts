@@ -1,5 +1,5 @@
 import { BaseFighter } from '@feature/game/entities/heroes/base/base-fighter';
-import {TGetMapHero} from '@core/shared/types';
+import { TGetMapHero } from '@core/shared/types';
 
 export class MedusaSidekick extends BaseFighter {
   constructor(payload: TGetMapHero) {

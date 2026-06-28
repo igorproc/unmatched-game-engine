@@ -54,7 +54,7 @@ export class HeroMoveAnimation {
 
     // Сохраняем оригинальный локальный scale модели (до удаления из клетки)
     const savedLocalScale = new THREE.Vector3().copy(model.scale);
-    
+
     // Сохраняем мировой scale для использования в сцене
     const savedWorldScale = model.getWorldScale(new THREE.Vector3());
 
@@ -87,14 +87,14 @@ export class HeroMoveAnimation {
     const currentCell = this.config.boardManager.getCellById(hero.getHeroPositionCell());
     if (currentCell && animation.model.parent === this.config.scene) {
       this.config.scene.remove(animation.model);
-      
+
       // Добавляем в клетку
       currentCell.add(animation.model);
-      
+
       // Восстанавливаем оригинальный локальный scale модели
       // (не мировой, так как клетка имеет свой масштаб)
       animation.model.scale.copy(animation.savedLocalScale);
-      
+
       // Устанавливаем позицию в клетке
       const offset = this.config.heroOffsets.get(hero);
       if (offset) {
@@ -114,9 +114,8 @@ export class HeroMoveAnimation {
       const progress = Math.min(elapsed / edgeDuration, 1);
 
       // Используем ease-in-out для плавности
-      const easedProgress = progress < 0.5
-        ? 2 * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+      const easedProgress =
+        progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
       // Интерполируем позицию
       animation.model.position.lerpVectors(animation.startPos, animation.endPos, easedProgress);
@@ -209,7 +208,12 @@ export class HeroMoveAnimation {
     hero.changeHeroPositionCell(startCellId);
   }
 
-  private finishMove(hero: BaseHero, model: ModelEntity, finalCellId: number, savedLocalScale: THREE.Vector3) {
+  private finishMove(
+    hero: BaseHero,
+    model: ModelEntity,
+    finalCellId: number,
+    savedLocalScale: THREE.Vector3,
+  ) {
     const finalCell = this.config.boardManager.getCellById(finalCellId);
     const offset = this.config.heroOffsets.get(hero);
 
@@ -221,14 +225,14 @@ export class HeroMoveAnimation {
 
       // Возвращаем в клетку
       finalCell.add(model);
-      
+
       // Восстанавливаем оригинальный локальный scale модели
       // (не мировой, так как клетка имеет свой масштаб и он будет применен автоматически)
       model.scale.copy(savedLocalScale);
-      
+
       // Устанавливаем позицию в клетке
       this.config.setModelPositionInCell(model, offset);
-      
+
       // Обновляем позицию героя в логике
       hero.changeHeroPositionCell(finalCellId);
     }

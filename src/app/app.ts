@@ -8,7 +8,7 @@ import { Game } from '@feature/game/components/index';
   imports: [RouterOutlet, Game],
   templateUrl: './app.html',
   standalone: true,
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
   protected readonly title = signal('board');

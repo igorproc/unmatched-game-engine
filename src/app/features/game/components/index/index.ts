@@ -54,7 +54,7 @@ export class Game implements OnInit {
     this.boardManager = boardManager;
 
     this.gameManager = new GameManager(this.boardManager, this.playersData()!);
-    this.gameManager.onTurnChange(player => {
+    this.gameManager.onTurnChange((player) => {
       this.activePlayerName = player.nickname;
       this.activePlayerDeck = player.hero.getHandDeck();
     });

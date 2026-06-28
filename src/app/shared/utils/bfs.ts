@@ -9,7 +9,7 @@ export class BFSAlgoSearchPath {
   private forbiddenIds: Set<number> = new Set();
 
   constructor(graphData: IGraphData[]) {
-    graphData.map(data => {
+    graphData.map((data) => {
       this.graph.set(data.id, data);
     });
   }

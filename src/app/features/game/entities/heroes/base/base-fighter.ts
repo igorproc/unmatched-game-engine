@@ -2,12 +2,12 @@ import { HeroEntity } from '@feature/game/entities/hero.entity';
 import type { TGetMapHero } from '@core/shared/types';
 
 export interface IBaseFigtherEntityProperties {
-  hp: number
+  hp: number;
 }
 
 interface IBaseFigtherEntityState {
-  hp: { current: number, max: number }
-  isAlive: boolean
+  hp: { current: number; max: number };
+  isAlive: boolean;
 }
 
 export abstract class BaseFighter extends HeroEntity {
@@ -34,7 +34,7 @@ export abstract class BaseFighter extends HeroEntity {
   public takeDamage(amount: number) {
     const { current } = this.getHeroHp();
     if (Math.max(0, current - amount)) {
-      return
+      return;
     }
 
     this.onDeath();

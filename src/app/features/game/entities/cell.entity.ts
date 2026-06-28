@@ -1,14 +1,14 @@
 // Node Deps
-import * as THREE from 'three'
+import * as THREE from 'three';
 // Const
 import { DEFAULT_MAP_CELL_SCALE } from '@feature/game/shared/const';
 // Types
-import type { IMeshUserData } from '@feature/game/types/map'
-import type {IAxisPositions, IGetMapCellData} from '@core/shared/types'
+import type { IMeshUserData } from '@feature/game/types/map';
+import type { IAxisPositions, IGetMapCellData } from '@core/shared/types';
 
 interface ICellEntityConfig extends IGetMapCellData {
-  scale?: Partial<IAxisPositions>
-  colors: string[]
+  scale?: Partial<IAxisPositions>;
+  colors: string[];
 }
 
 export class CellEntity extends THREE.Mesh {
@@ -29,14 +29,15 @@ export class CellEntity extends THREE.Mesh {
       payload.scale?.x || DEFAULT_MAP_CELL_SCALE.x,
       payload.scale?.y || DEFAULT_MAP_CELL_SCALE.y,
       payload.scale?.y || DEFAULT_MAP_CELL_SCALE.z,
-    )
+    );
   }
 
   private createMultiColorCellMesh(cellData: Pick<ICellEntityConfig, 'colors'>) {
     const { colors } = cellData;
 
-    this.material = colors
-      .map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.3 }));
+    this.material = colors.map(
+      (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.3 }),
+    );
   }
 
   private generateCellMesh(cellData: Pick<ICellEntityConfig, 'colors'>) {

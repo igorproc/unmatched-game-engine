@@ -7,11 +7,11 @@ enum EMeshType {
 }
 
 export interface IMeshUserData {
-  type: keyof typeof EMeshType
-  id: number
-  key?: string
+  type: keyof typeof EMeshType;
+  id: number;
+  key?: string;
 }
 
 export interface IHeroUserData extends IMeshUserData {
-  attach: { cellId: number },
+  attach: { cellId: number };
 }

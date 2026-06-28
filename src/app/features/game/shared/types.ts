@@ -6,17 +6,17 @@ enum EAbilityCardType {
 }
 
 export interface IAbilityCard {
-  id: number
-  title: string
-  type: keyof typeof EAbilityCardType
-  value: number
-  boost: number
-  text: string
+  id: number;
+  title: string;
+  type: keyof typeof EAbilityCardType;
+  value: number;
+  boost: number;
+  text: string;
 }
 
 export interface IDeckDefinition {
-  card: IAbilityCard
-  count: number
+  card: IAbilityCard;
+  count: number;
 }
 
 export enum EHeroKeys {
