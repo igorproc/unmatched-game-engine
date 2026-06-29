@@ -1,0 +1,3 @@
+## 2026-06-29 - Angular Change Detection with Three.js/lil-gui
+**Learning:** Instantiating Three.js interaction managers (like custom InteractionManager) or debug GUIs (like lil-gui) inside the Angular zone causes massive performance degradation. These libraries attach native DOM event listeners (e.g., pointerdown, mousemove) that trigger Angular Change Detection for every event, destroying 60fps rendering.
+**Action:** Always wrap the instantiation of Three.js helpers, GUI tools, and Raycasters inside `this.ngZone.runOutsideAngular(...)`. If these tools need to notify Angular of a state change (like clicking a cell), explicitly re-enter the zone via `this.ngZone.run(() => { this.emitter.emit(...) })`.

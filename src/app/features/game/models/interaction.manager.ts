@@ -13,6 +13,7 @@ export class InteractionManager {
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: Camera,
   ) {
+    // Event listener attached outside to prevent Angular change detection
     this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
   }
 
