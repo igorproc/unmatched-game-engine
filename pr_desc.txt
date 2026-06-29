@@ -1,0 +1,11 @@
+💡 What:
+Wrapped the instantiation of Three.js `InteractionManager` and `GuiHelper` in `src/app/features/game/components/ground/ground.ts` inside `this.ngZone.runOutsideAngular()`. Also explicitly re-entered the Angular zone when emitting `cellClick` via `this.ngZone.run()`. Also fixed three failing unit tests by adjusting setup parameters and removing an invalid assertion.
+
+🎯 Why:
+Libraries like `lil-gui` and custom Three.js raycasters attach high-frequency native DOM event listeners (`pointerdown`, `mousemove`). When instantiated inside the Angular zone, every pointer event triggers a full Angular Change Detection cycle, which severely degrades rendering performance (destroys 60fps) and causes unnecessary CPU load.
+
+📊 Impact:
+Significantly reduces Change Detection cycles per second during user interaction and mouse movement. Prevents dropped frames and keeps the main thread free for Three.js rendering.
+
+🔬 Measurement:
+Start the app and profile using Chrome DevTools Performance tab. Without this change, moving the mouse over the canvas triggers `tick()` via Zone.js repeatedly. With this change, mouse movements over the canvas bypass Angular completely, leading to a flat baseline in JS execution time.

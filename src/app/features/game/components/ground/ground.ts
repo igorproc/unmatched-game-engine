@@ -112,7 +112,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
     });
 
     this.textureLoader = await TextureLoader.initLoad(this.mapData().textures);
-    this.guiHelper = new GuiHelper({});
+    this.ngZone.runOutsideAngular(() => {
+      this.guiHelper = new GuiHelper({});
+    });
 
     await this.init3DGround();
 
@@ -287,7 +289,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initRaycaster() {
-    this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    this.ngZone.runOutsideAngular(() => {
+      this.interactionManager = new InteractionManager(this.$canvas.nativeElement, this.camera);
+    });
 
     const cellRegisters: Pickable = {
       onPick: hit => {
@@ -305,7 +309,9 @@ export class GameGround implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private handleCellClick(id: number) {
-    this.cellClick.emit(id);
+    this.ngZone.run(() => {
+      this.cellClick.emit(id);
+    });
   }
 
   ngOnDestroy() {
